@@ -345,6 +345,10 @@ dialog{background:var(--bg)}
 label.btn[style]{width:calc(100% - 2*var(--p))!important}
 .tx b,.r .nm b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.tx b.ba,.r .nm b.ba{word-break:break-all}
 .card{display:flex;flex-direction:column}.card .tx{display:flex;flex-direction:column;justify-content:flex-start;padding-top:9px}.card .tx b,.card .tx span{flex:none}
+:root{--sb:env(safe-area-inset-bottom,0px)}
+select{appearance:none;-webkit-appearance:none;border-radius:0;color:#000;padding:0 28px 0 11px!important;background:var(--cell) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 5 3' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h5v1H4v1H3v1H2V2H1V1H0z'/%3E%3C/svg%3E") no-repeat right 10px center/11px auto!important}
+@media(max-width:720px){.tabs{padding-bottom:0!important}.tabs button{box-sizing:content-box;padding-bottom:max(0px,calc(var(--sb) - 14px))!important}select{padding:0 21px 0 8px!important;background-position:right 7px center!important}}
+@media(max-width:1060px){.r.h+.gh{border-top:0}}
 </style>
 </head>
 <body>
