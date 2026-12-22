@@ -196,7 +196,7 @@ dialog{border:2px solid var(--ink)}
 @media(max-width:720px){
  .tabs{border-top:2px solid var(--ink)}.tabs button{border-left:1px solid var(--edge)}.tabs button:first-child{border-left:0}
  .tabs button[aria-selected=true]{background:var(--ink);color:#fff}.tabs button[aria-selected=true]::after{display:none}
- .tool{gap:8px}.tool .seg{gap:0;flex:1}.tool .seg button{flex:1;padding:0 4px;text-align:center;font-size:15px}.tool.f .seg:first-of-type{flex:none}.tool.f .seg:first-of-type button{padding:0 11px}
+ .tool{gap:8px}.tool .seg{gap:0;flex:1}.tool .seg button{flex:1;padding:0 4px;text-align:center;font-size:15px}.tool.f .seg:not(.br){flex:none}.tool.f .seg:not(.br) button{padding:0 11px}.tool.f .seg.br{flex:1 1 60%}
  .tool.one{gap:8px}.tool.one .seg{gap:0}.tool.one .seg button{font-size:14px}.tool.one .btn{padding:0 11px}.tool select{margin-left:0;font-size:14px;padding:0 4px}
  .grid,.grid.sets{gap:0}.card>.pic{padding:8px 8px 0!important}.card .tx{padding:0 8px 10px}
  .r{padding:9px 9px}.yrs{margin:-6px 0 18px}
