@@ -349,6 +349,7 @@ label.btn[style]{width:calc(100% - 2*var(--p))!important}
 select{appearance:none;-webkit-appearance:none;border-radius:0;color:#000;padding:0 28px 0 11px!important;background:var(--cell) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 5 3' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h5v1H4v1H3v1H2V2H1V1H0z'/%3E%3C/svg%3E") no-repeat right 10px center/11px auto!important}
 @media(max-width:720px){.tabs{padding-bottom:0!important}.tabs button{box-sizing:content-box;padding-bottom:max(0px,calc(var(--sb) - 14px))!important}select{padding:0 21px 0 8px!important;background-position:right 7px center!important}}
 @media(max-width:1060px){.r.h+.gh{border-top:0}}
+.li .go{display:flex;align-items:center;gap:14px;flex:1;min-width:0;text-align:left;font-weight:700}.li .go>span:last-child{flex:1;min-width:0}.li .go>.pic{flex:none;width:58px}
 </style>
 </head>
 <body>
@@ -548,7 +549,7 @@ function render(){
  try{const{lim,...u}=ui;sessionStorage.setItem('bricklab_ui',JSON.stringify(u))}catch(e){}}
 
 /* 알림 */
-let tt;function toast(m,undo){const e=$('#toast');clearTimeout(tt);try{e.hidePopover()}catch(x){}e.innerHTML=`<span style="padding-right:8px">${esc(m)}</span>${undo?'<button data-undo>취소</button>':''}`;e.style.cssText='';e.showPopover();tt=setTimeout(()=>{try{e.hidePopover()}catch(x){}},4500)}
+let tt;function toast(m,undo){const e=$('#toast');clearTimeout(tt);try{e.hidePopover()}catch(x){}e.innerHTML=`<span style="padding-right:8px">${esc(m)}</span>${undo?'<button data-undo>취소</button>':''}`;e.style.cssText='';e.showPopover();tt=setTimeout(()=>{try{e.hidePopover()}catch(x){}},undo?2000:1800)}
 
 /* 브릭링크 */
 const blS=id=>`https://www.bricklink.com/v2/catalog/catalogitem.page?S=${encodeURIComponent(id)}#T=P`;
@@ -626,7 +627,7 @@ function oFig(id){const f=getF(id);if(!f)return dlg.close();pull([id]);const n=s
  open(`<h2>${esc(f.k)}</h2><p class="sub">${f.y?f.y+'년':''}&nbsp;</p>${f.img&&f.slug?pic(FS(f.id,600),'big','',f.k):fPic(f,'big',500)}${near(f)||st.ph?.[f.id]?`${near(f)?'<p class="sub" style="margin-bottom:8px">비슷한 버전의 사진이에요</p>':''}<label class="btn" style="width:100%;margin-bottom:10px">${st.ph?.[f.id]?'사진 바꾸기':'내 사진 넣기'}<input type="file" accept="image/*" data-ph="${esc(id)}" hidden></label>`:''}
  <div class="row"><div class="step"><button data-n="-1" data-id="${esc(id)}" aria-label="하나 빼기">−</button><b class="num">${n}</b><button data-n="1" data-id="${esc(id)}" aria-label="하나 더하기">+</button></div><button class="btn ${n?'':'pri'}" data-fc="${esc(id)}">${n?'없어요로 바꾸기':'있어요'}</button></div>
  ${f.b==='c'?(f.slug?`<div class="row" style="margin-top:10px"><a class="btn" href="https://www.firestartoys.com/products/${esc(f.slug)}.html" target="_blank" rel="noopener noreferrer">판매 페이지 보기</a></div>`:'')+(f.own?`<div class="row" style="margin-top:10px"><button class="btn del" data-delc="${esc(id)}">지우기</button></div>`:''):priceBox(id,blF(f),'최근 6개월 동안 중고로 실제 팔린 평균 값이에요. 직접 적으면 적은 값이 먼저 보여요')}
- ${TWN.has(f)?`<h3>거의 같은 피규어</h3><div>${TWN.get(f).map(([x,k])=>`<button class="li" data-fo="${esc(x.id)}">${fPic(x)}<span>${TWK[k]}<small>${x.y}년${inSet(x)?', '+no(inSet(x).id):''}${st.f[x.id]?', 있어요':''}</small></span></button>`).join('')}</div>`:''}${f.in.length?`<h3>들어 있는 세트</h3><div>${f.in.map(s=>`<button class="li" data-so="${esc(s.id)}">${sPic(s)}<span>${esc(s.k)}<small>${esc(no(s.id))}, ${s.y}년</small></span></button>`).join('')}</div>`:''}`,()=>oFig(id))}
+ ${TWN.has(f)?`<h3>거의 같은 피규어</h3><div>${TWN.get(f).map(([x,k])=>`<div class="li ${x.b}"><button class="go" data-fo="${esc(x.id)}">${fPic(x)}<span>${TWK[k]}<small>${x.y}년${inSet(x)?', '+no(inSet(x).id):''}</small></span></button>${chk(st.f[x.id],x.id,'fc',x.k,st.f[x.id])}</div>`).join('')}</div>`:''}${f.in.length?`<h3>들어 있는 세트</h3><div>${f.in.map(s=>`<div class="li ${s.b}"><button class="go" data-so="${esc(s.id)}">${sPic(s)}<span>${esc(s.k)}<small>${esc(no(s.id))}, ${s.y}년</small></span></button>${chk(st.s[s.id],s.id,'sc',s.k)}</div>`).join('')}</div>`:''}`,()=>oFig(id))}
 const stLine=id=>{const x=stat(id);return x.l?`<p class="stl"><em class="stt ${x.t}">${x.l}</em></p>`:''};
 function oSet(id){const s=SM.get(id);if(!s)return;pull([id]);const h=st.s[id],w=st.w.some(x=>x.id===id),b=st.b.some(x=>x.id===id);
  open(`<h2>${esc(s.k)}</h2><p class="sub">${esc(no(id))}, ${s.y}년${s.np?`, 부품 ${nf(s.np)}개`:''}${D.N[id]?`, 정가 $${D.N[id][1]}`:''}</p>${stLine(id)}${sPic(s,'big',500)}
