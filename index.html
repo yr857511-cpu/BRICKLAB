@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>BRICK LAB</title>
-<meta name="theme-color" content="#eceeef">
+<meta name="theme-color" content="#141830">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M12 18h16v8h8v-8h16v8h6v24H6V26h6z' fill='%23c8102e'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/Galmuri11-Bold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/Galmuri14.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 :root{--bg:#eceeef;--ink:#000;--sub:#565c61;--off:#c9ced1;--rule:#c3c8cb;--red:#c8102e;--blue:#0055a5;--yel:#ffc900;--ok:#00713a;color-scheme:light}
 *{box-sizing:border-box;min-width:0}
@@ -67,7 +67,7 @@ select{height:44px;border:0;background:none;font-weight:700;padding:0;cursor:poi
 .pic img{width:100%;height:100%;object-fit:contain;object-position:50% 100%;display:block;mix-blend-mode:multiply;filter:brightness(1.17) contrast(1.05)}
 .pic.none img{visibility:hidden}
 .pic.none:not(.fg)::after{content:"사진 없음";position:absolute;inset:0;display:grid;place-items:center;color:var(--sub);font-size:13px}
-.fg.none{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='%23c9ced1'%3E%3Cpath d='M44 7h12v5H44z'/%3E%3Crect x='37' y='12' width='26' height='22' rx='6'/%3E%3Cpath d='M35 36h30l8 30H27zM32 68h17v30H32zM51 68h17v30H51z'/%3E%3C/g%3E%3C/svg%3E") 50% 100%/contain no-repeat}
+.fg.none{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='%238f9bc0'%3E%3Cpath d='M44 7h12v5H44z'/%3E%3Crect x='37' y='12' width='26' height='22' rx='6'/%3E%3Cpath d='M35 36h30l8 30H27zM32 68h17v30H32zM51 68h17v30H51z'/%3E%3C/g%3E%3C/svg%3E") 50% 100%/contain no-repeat}
 .bf .sq{position:relative;display:block;height:100%;aspect-ratio:1;margin:auto}
 .pic.bf img{position:absolute;height:auto;padding:0;mix-blend-mode:normal;filter:url(#key);clip-path:inset(1.5%)}
 .pic.bf .l{width:55.6%;left:19.2%;top:48.2%}.pic.bf .s{width:48%;left:25%;top:48.9%}.pic.bf .t{width:69.6%;left:15.2%;top:16.3%}.pic.bf .h{width:39.8%;left:22.5%;top:7.2%}.pic.bf .r{width:44.9%;left:20.3%;top:-2.2%}
@@ -203,7 +203,6 @@ dialog{border:2px solid var(--ink)}
  dialog,dialog.wide{border-width:2px 0 0}
 }
 /* 도트풍 */
-@font-face{font-family:G14;src:url(fonts/Galmuri14.woff2) format("woff2");font-display:swap}
 @font-face{font-family:G11;src:url(fonts/Galmuri11-Bold.woff2) format("woff2");font-weight:400 700;font-display:swap}
 :root{--p:3px;--bg:#dfe4e7;--box:0 calc(-1*var(--p)) 0 var(--ink),0 var(--p) 0 var(--ink),calc(-1*var(--p)) 0 0 var(--ink),var(--p) 0 0 var(--ink);--edge:#aab2b7}
 body{font:400 15px/1.6 G14,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-synthesis:none;-webkit-font-smoothing:none;background:var(--bg) linear-gradient(90deg,#ced5d9 9px,transparent 0) 0 0/36px 36px;background:conic-gradient(from 90deg at calc(100% - 9px) calc(100% - 9px),#d2d9dc 25%,transparent 0) 0 0/36px 36px var(--bg)}
@@ -267,6 +266,41 @@ dialog{border:var(--p) solid var(--ink)}.bar2{border-bottom:var(--p) solid var(-
 .gauge b,.gauge i{background:linear-gradient(90deg,transparent 6px,var(--g) 0 24px,transparent 0) 0 0/30px 6px repeat-x,linear-gradient(0deg,rgba(0,0,0,.18) 3px,transparent 0) 0 6px/100% calc(100% - 6px) no-repeat,linear-gradient(var(--g),var(--g)) 0 6px/100% 100% no-repeat}
 @media(max-width:1060px){.r.h+.r{border-top:0!important}}
 @media(max-width:720px){.r{grid-template-columns:16px 46px minmax(0,1fr) 84px 58px;gap:6px;padding:9px 6px}.r .th{width:46px}.r.cu{grid-template-columns:46px minmax(0,1fr) 60px 58px}.r.bo{grid-template-columns:46px minmax(0,1fr) 62px 80px}.nm span{display:none}}
+/* 밤하늘 */
+:root{--bg:#1d2340;--deep:#141830;--cell:#d5dcf0;--edge:#1d2340;--off:#8f9bc0;--ink:#000;--sub:#374062;--lt:#c6cff2;--gold:#ffd23f}
+body{font-family:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;-webkit-font-smoothing:auto;font-synthesis:weight;background:conic-gradient(from 90deg at calc(100% - 9px) calc(100% - 9px),#262d4f 25%,transparent 0) 0 0/36px 36px var(--bg)}
+.rk,.tip,.yr small{font-family:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo",sans-serif!important}
+.tx b,.nm b,.li>span,.seg button,.yrs button,.tabs button,select,.btn,.mob,.n.lo,.off,.sh h3,.pb,.bar2 button,.rk{font-weight:700!important}
+.mob small,.li small{font-weight:400}
+header,.bar2{background:var(--deep);color:#fff}
+.tabs button,.txt{color:#a9b4e0}.txt:hover,.tabs button:hover{color:#fff}
+.tabs button[aria-selected=true]{color:var(--gold)}
+h1,.yr,.sh h2{color:#fff}h1{color:var(--gold)}
+.lead,.yr small,.sh .sub,.sh h3,.fd label,.empty{color:var(--lt)}
+.lead .tip,.sh .tip{color:var(--lt)}
+dialog{background:var(--bg)}
+.card,.shelf,.srch,.seg,.yrs,select,.tb,.big,.step,.in,.btn,.sh h3+div:has(>.li),#ar:not(:empty){background-color:var(--cell)}
+.srch .in{background:none}
+.shelf.no{background:none}
+.btn{box-shadow:var(--box),inset 0 calc(-1*var(--p)) 0 #a9b4d6}.btn:hover{background-color:#e4e9f8}
+.btn.pri{background-color:var(--gold);color:#000;box-shadow:var(--box),inset 0 calc(-1*var(--p)) 0 #d09d00}.btn.pri:hover{background-color:#ffdd66}
+.btn.del{background:none;color:#ff9d9d}
+.seg button,.yrs button{color:var(--sub);border-left-color:#a9b4d6}
+.seg button[aria-pressed=true],.yrs button[aria-pressed=true]{background:var(--gold);color:#000}
+.seg button[aria-pressed=true]:hover,.yrs button[aria-pressed=true]:hover{color:#000}
+.r,.li{border-top-color:#b3bddb}.r.h{background:#bec8e6}.off{color:#00592b}
+.gauge{--g:#6f7ba6}
+.gauge span{color:#fff;text-shadow:2px 2px 0 #1d2340}
+.note{background:var(--gold)}
+.step,.in{color:#000}.in::placeholder{color:#4b5578}
+.chk{color:#2a3358}
+#toast,#tipbox{background:#000;color:#fff;box-shadow:0 -3px 0 var(--gold),0 3px 0 var(--gold),-3px 0 0 var(--gold),3px 0 0 var(--gold)}
+#toast button{color:var(--gold)}
+:focus-visible{outline-color:var(--gold)}
+@media(max-width:720px){
+ .tabs{background:var(--deep);border-top-color:#000}.tabs button{border-left-color:#000}
+ .tabs button[aria-selected=true],.tabs button[aria-selected=true]:hover{background:var(--gold);color:#000}
+}
 </style>
 </head>
 <body>
