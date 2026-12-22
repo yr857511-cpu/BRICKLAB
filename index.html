@@ -380,7 +380,8 @@ let st;
 const valid=o=>o&&typeof o.f==='object'&&typeof o.s==='object'&&typeof o.p==='object'&&['w','cw','b','c'].every(k=>Array.isArray(o[k]));
 try{const o=JSON.parse(localStorage.getItem(KEY));st=valid(o)?o:fresh()}catch(e){st=fresh()}
 const move=()=>{MOVE.split(',').forEach(m=>{const[a,b]=m.split('=');[st.f,st.p,st.ph||{}].forEach(o=>{if(a in o){if(!(b in o))o[b]=o[a];delete o[a]}})});if(!st.v3){st.v3=1;Object.keys(st.s).forEach(id=>{if(/^763(40|45|47|48|50|52|54|56)-1$/.test(id))have(SM.get(id),true)})}};
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){toast('저장 공간이 부족해요. 사진을 줄여 주세요')}};
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){toast('저장 공간이 부족해요. 사진을 줄여 주세요')}};
+const save=()=>{keep();later()};
 let undoS=null;
 const act=(msg,fn)=>{undoS=JSON.stringify(st);fn();save();render();toast(msg,true);setTimeout(()=>pull(Object.keys(st.f)),800)};
 const addF=(id,n)=>{const v=(st.f[id]||0)+n;if(v>0)st.f[id]=v;else delete st.f[id]};
@@ -473,19 +474,49 @@ const priceBox=(id,url,t)=>`<h3>브릭링크 시세${tip(t)}</h3><div class="row
 const shops=id=>{if(!/^\d{4,5}-1$/.test(id))return'';const n=no(id),q=encodeURIComponent;return `<h3>파는 곳</h3><div class="row shop">${[['쿠팡','https://www.coupang.com/np/search?q='+q('레고 '+n)],['네이버','https://search.shopping.naver.com/search/all?query='+q('레고 '+n)],['일본 아마존','https://www.amazon.co.jp/s?k='+q('レゴ '+n)]].map(([l,u])=>`<a class="btn" href="${u}" target="_blank" rel="noopener noreferrer">${l}</a>`).join('')}</div>`};
 const setPrice=i=>{const v=+i.value.replace(/[^\d]/g,''),id=i.dataset.pr;if(v===(st.p[id]?.v||0))return;if(v)st.p[id]={v,d:today()};else delete st.p[id];save();render()};
 
-/* 자동 시세: 내 시세 서버(price-worker.js)를 거쳐 브릭링크 공식 API에서 받아요 */
-const AK='bricklab_api';let api={};try{api=JSON.parse(localStorage.getItem(AK))||{}}catch(e){}
-let busy=false,apiMsg='';const tried=new Set();
+/* 로그인: 어느 기기에서든 같은 내용이 보이게 서버에 저장해요 */
+const SRV='https://bricklab-server.yr857511.workers.dev',AK='bricklab_acct',BK='bricklab_base';
+const rd=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},wr=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let acct=rd(AK),sync='',timer,running=false,rerun=false;
+const call=async(m,p,b)=>{const r=await fetch(SRV+p,{method:m,headers:{...(b?{'Content-Type':'application/json'}:{}),...(acct?{Authorization:'Bearer '+acct.token}:{})},body:b&&JSON.stringify(b)});const j=await r.json().catch(()=>({}));if(!r.ok){const e=Error(j.error||'서버에 문제가 생겼어요');e.s=r.status;throw e}return j};
+const eq=(a,b)=>{if(a===b)return true;if(!a||!b||typeof a!=='object'||typeof b!=='object'||Array.isArray(a)!==Array.isArray(b))return false;const k=Object.keys(a),l=Object.keys(b);return k.length===l.length&&k.every(x=>eq(a[x],b[x]))};
+/* b=마지막으로 맞춘 내용, l=이 기기, s=서버. 양쪽에서 바뀐 것을 모두 살려요 */
+const mMap=(b={},l={},s={})=>{const o={...s};new Set([...Object.keys(b),...Object.keys(l)]).forEach(k=>{if(!eq(l[k],b[k])){if(k in l)o[k]=l[k];else delete o[k]}});return o};
+const mArr=(b=[],l=[],s=[])=>{if(eq(l,b))return s;if(eq(s,b))return l;const M=a=>new Map(a.map(x=>[x.id,x])),B=M(b),L=M(l),R=M(s);return[...l.filter(x=>!(B.has(x.id)&&!R.has(x.id)&&eq(x,B.get(x.id)))).map(x=>R.has(x.id)&&eq(x,B.get(x.id))?R.get(x.id):x),...s.filter(x=>!L.has(x.id)&&!B.has(x.id))]};
+const merge=(b,l,s)=>{const o={...s};for(const k in l)if(!(k in o)||!eq(l[k],b[k]))o[k]=l[k];['f','s','p','ph'].forEach(k=>{if(b[k]||l[k]||s[k])o[k]=mMap(b[k],l[k],s[k])});['w','cw','b','c'].forEach(k=>o[k]=mArr(b[k],l[k],s[k]));const got=new Set(o.b.map(x=>x.id));o.w=o.w.filter(x=>!got.has(x.id));o.cw=o.cw.filter(x=>!got.has(x.id));return o};
+const later=()=>{if(!acct)return;setSync('저장하고 있어요');clearTimeout(timer);timer=setTimeout(syncNow,1200)};
+const setSync=m=>{sync=m;const e=$('#syn');if(e)e.textContent=m;$('#set').textContent=acct?'설정':'로그인'};
+const refresh=()=>{const a=document.activeElement;if(dlg.contains(a)&&/INPUT/.test(a.tagName))return;const y=scrollY;render();scrollTo(0,y);again()};
+async function syncNow(){
+ if(!acct)return;if(running){rerun=true;return}running=true;clearTimeout(timer);
+ try{for(let n=0;n<4;n++){
+  const r=await call('GET','/data?rev='+(acct.rev??-1));acct.price=r.price;
+  if(r.data&&r.rev!==acct.rev&&valid(r.data)){const m=merge(rd(BK)||base0(),st,r.data),ch=!eq(m,st);st=m;move();wr(BK,r.data);acct.rev=r.rev;wr(AK,acct);keep();if(ch){undoS=null;refresh()}}
+  else if(acct.rev==null){acct.rev=r.rev;wr(AK,acct)}
+  const b=rd(BK);if(b&&eq(b,st))break;
+  const snap=JSON.parse(JSON.stringify(st));
+  try{const w=await call('PUT','/data',{rev:acct.rev,data:snap});acct.rev=w.rev;wr(BK,snap);wr(AK,acct);if(eq(snap,st))break}catch(e){if(e.s!==409)throw e;acct.rev=-1}}
+  setSync('모든 기기에 저장됐어요')}
+ catch(e){if(e.s===401){acct=null;wr(AK,null);setSync('');toast('로그인이 풀렸어요. 다시 로그인해 주세요');again()}else setSync(e instanceof TypeError?'인터넷이 연결되면 저장할게요':e.message)}
+ running=false;if(rerun){rerun=false;later()}}
+const base0=()=>{const o=fresh(),k=st;st=o;move();const x=st;st=k;return x};
+addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')syncNow();else if(acct&&sync==='저장하고 있어요')syncNow()});
+addEventListener('online',syncNow);
+async function doLogin(create){const id=$('#e_id').value.trim(),pw=$('#e_pw').value,m=$('#lm');if(!id||pw.length<4){m.textContent='이름과 4글자 이상 비밀번호를 적어 주세요';return}
+ m.textContent='확인하고 있어요';try{const r=await call('POST','/login',{id,pw,create});acct={id:r.id,token:r.token};wr(AK,acct);wr(BK,null);await syncNow();$('#e_pw')?.blur();again();toast(create?'계정을 만들었어요':'로그인했어요');pull(mineIds())}
+ catch(e){if(e.s===404&&!create){m.innerHTML='처음이네요. 이 이름과 비밀번호로 계정을 만들까요? <button type="button" class="btn sm" data-mk style="margin-top:8px">계정 만들기</button>'}else m.textContent=e instanceof TypeError?'서버에 연결할 수 없어요. 잠시 뒤에 다시 해 주세요':e.message}}
+
+/* 자동 시세: 서버를 거쳐 브릭링크 공식 API에서 받아요 */
+let busy=false;const tried=new Set();
 const pno=id=>{const f=FM.get(id);return f?f.bl&&'M:'+f.bl:/^\d{4,7}-\d+$/.test(id)?'S:'+id:''};
 const old=id=>{const p=st.p[id];return!p||(p.a&&Date.now()-p.a>7*864e5)};
 async function pull(ids,force){
- if(!api.u||busy)return;ids=[...new Set(ids)].filter(id=>pno(id)&&(force||(old(id)&&!tried.has(id))));if(!ids.length)return;
+ if(!acct?.price||busy)return;ids=[...new Set(ids)].filter(id=>pno(id)&&(force||(old(id)&&!tried.has(id))));if(!ids.length)return;
  busy=true;let ok=0;
  try{for(let i=0;i<ids.length;i+=12){const part=ids.slice(i,i+12);
-  const r=await fetch(api.u.replace(/\/+$/,'')+'/price?ids='+encodeURIComponent(part.map(pno).join(',')),{headers:{'X-Key':api.k||''}});
-  const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error||'서버 오류 '+r.status);
+  const j=await call('GET','/price?ids='+encodeURIComponent(part.map(pno).join(',')));
   part.forEach(id=>{tried.add(id);const v=j[pno(id)];if(v>0&&(!st.p[id]||st.p[id].a)){st.p[id]={v:Math.round(v),d:today(),a:Date.now()};ok++}});save()}
-  apiMsg=''}catch(e){apiMsg=e instanceof TypeError?'시세 서버에 연결할 수 없어요':e.message}
+  }catch(e){}
  busy=false;if(ok){if(!dlg.contains(document.activeElement)||!/INPUT/.test(document.activeElement.tagName)){const y=scrollY;render();scrollTo(0,y);again()}}return ok}
 const mineIds=()=>[...Object.keys(st.f),...st.w.map(w=>w.id),...Object.keys(st.s)];
 
@@ -525,8 +556,9 @@ function aFind(){const v=$('#as').value,q=norm(v),box=$('#ar');if(q.length<2){bo
  box.innerHTML=r.map(s=>{const on=st.w.some(x=>x.id===s.id);return `<button class="li" data-${on?'wo':'want'}="${esc(s.id)}">${sPic(s)}<span>${esc(s.k)}<small>${esc(no(s.id))}, ${s.y}년${on?', 이미 담음':''}</small></span></button>`}).join('');
  $('#af').hidden=r.length>0;if(!r.length){if(/^\d{4,7}$/.test(v.trim()))$('#e_no').value=v.trim();else $('#e_n').value=v}}
 const shrink=f=>new Promise((ok,no)=>{const i=new Image(),u=URL.createObjectURL(f);i.onload=()=>{const c=document.createElement('canvas'),k=Math.min(1,360/Math.max(i.width,i.height));c.width=i.width*k;c.height=i.height*k;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.8))};i.onerror=no;i.src=u});
-function oBackup(){open(`<h2>설정</h2><h3 style="margin-top:12px">자동 시세</h3><p class="sub" style="margin-bottom:10px">${api.u?(apiMsg?esc(apiMsg):'연결됐어요. 일주일마다 새로 받아요'):'시세 서버 주소를 넣으면 브릭링크 시세가 자동으로 채워져요'}</p><form id="kf"><div class="fd"><label class="w">시세 서버 주소<input class="in" id="e_u" inputmode="url" autocomplete="off" placeholder="https://" value="${esc(api.u||'')}"></label><label class="w">내가 정한 암호<input class="in" id="e_k" type="password" autocomplete="off" value="${esc(api.k||'')}"></label></div><div class="row" style="margin-top:12px"><button class="btn pri">${api.u?'지금 다시 받기':'연결하기'}</button></div></form>
-<h3>백업</h3><p class="sub" style="margin-bottom:10px">체크한 내용은 이 기기에만 저장돼요. 다른 기기로 옮기려면 파일로 저장한 뒤 그 기기에서 불러오세요.</p><div class="row"><button class="btn" data-exp>파일로 저장</button><button class="btn" data-imp>불러오기</button></div>`,()=>oBackup())}
+function oBackup(){open(`${acct?`<h2>설정</h2><h3 style="margin-top:12px">로그인</h3><p class="sub" style="margin-bottom:10px">${esc(acct.id)} 계정이에요. <span id="syn">${esc(sync)}</span></p><div class="row"><button class="btn" data-out>로그아웃</button></div>`
+:`<h2>로그인</h2><p class="sub">로그인하면 어느 기기에서든 똑같이 보여요</p><form id="lf"><div class="fd"><label class="w">이름<input class="in" id="e_id" autocomplete="username" autocapitalize="off"></label><label class="w">비밀번호<input class="in" id="e_pw" type="password" autocomplete="current-password"></label></div><p class="sub" id="lm" style="margin:12px 0 0" aria-live="polite"></p><div class="row" style="margin-top:12px"><button class="btn pri">로그인</button></div></form>`}
+<h3>백업</h3><p class="sub" style="margin-bottom:10px">지금까지 체크한 내용을 파일로 남겨요</p><div class="row"><button class="btn" data-exp>파일로 저장</button><button class="btn" data-imp>불러오기</button></div>`,()=>oBackup())}
 const buy=(w,cu)=>{const L=cu?st.cw:st.w;L.splice(L.indexOf(w),1);st.b.unshift({...w,cu:cu?1:0,dt:w.dt||''});if(cu)addF(w.id,1);else{const s=SM.get(w.id);if(s&&!st.s[s.id]){have(s,true);st.b[0].h=1}}};
 
 /* 누르기 */
@@ -558,6 +590,8 @@ document.addEventListener('click',e=>{
  else if(d.bo){const w=st.b[+d.bo];w.cu?oFig(w.id):SM.has(w.id)&&oSet(w.id)}
  else if('exp'in d){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(st)],{type:'application/json'}));a.download='bricklab-'+today().replace(/\./g,'-')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
  else if('imp'in d)$('#imp').click();
+ else if('mk'in d)doLogin(true);
+ else if('out'in d){(async()=>{await syncNow();if(!acct)return;if(sync!=='모든 기기에 저장됐어요')return toast('아직 저장 못 한 내용이 있어요. 인터넷을 확인해 주세요');try{await call('POST','/logout')}catch(e){}acct=null;wr(AK,null);wr(BK,null);setSync('');again();toast('로그아웃했어요')})()}
 });
 document.addEventListener('input',e=>{const k=e.target.dataset.q;if(k){ui[k]=e.target.value;clearTimeout(qt);qt=setTimeout(()=>{ui.lim=90;cur=ui.t==='fig'?fList():sList();fill();io.disconnect();io.observe($('#more'))},120)}if(e.target.id==='as')aFind()});
 document.addEventListener('change',async e=>{const t=e.target;
@@ -567,15 +601,15 @@ document.addEventListener('change',async e=>{const t=e.target;
  if(t.id==='e_img'&&t.files[0]){try{ph=await shrink(t.files[0])}catch(x){toast('이 사진은 열 수 없어요')}}
  if(t.id==='imp'&&t.files[0]){try{const o=JSON.parse(await t.files[0].text());if(!valid(o))throw 0;dlg.close();act('불러왔어요',()=>{st=o;move()})}catch(x){toast('BRICK LAB 백업 파일이 아니에요')}t.value=''}});
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,id=f.dataset.id;
- if(f.id==='kf'){let u=$('#e_u').value.trim();if(u&&!/^https:\/\//.test(u))return toast('주소는 https://로 시작해야 해요');api={u,k:$('#e_k').value};try{localStorage.setItem(AK,JSON.stringify(api))}catch(x){}tried.clear();apiMsg='';if(!u){again();return toast('자동 시세를 껐어요')}toast('시세를 받고 있어요');pull(mineIds(),true).then(n=>{again();toast(apiMsg||(n?`시세 ${n}개를 받았어요`:'연결됐어요. 새로 받을 시세가 없어요'))});return}
+ if(f.id==='lf')return void doLogin(false);
  if(f.id==='ef'){const cu=st.cw.some(x=>x.id===id),L=cu?st.cw:st.w,i=L.findIndex(x=>x.id===id),w={...L[i]},to=Math.max(1,Math.min(L.length,Math.round(nv('pr')||i+1)))-1;const vals=cu?{g:nv('g')}:{p:nv('p'),c:nv('c'),v:nv('v'),u:nv('u')};dlg.close();act('저장했어요',()=>{L.splice(i,1);L.splice(to,0,Object.assign(w,vals))})}
  if(f.id==='gf'){const cu=st.cw.some(x=>x.id===id),w=(cu?st.cw:st.w).find(x=>x.id===id),v=nv('b');dlg.close();act(cu?'산 것으로 옮겼어요':'산 것으로 옮기고 피규어도 체크했어요',()=>{w.b=v;w.dt=today();buy(w,cu)})}
  if(f.id==='af'){const n=$('#e_n').value.trim();if(!n){$('#e_n').focus();return toast('이름을 적어 주세요')}const k=f.dataset.k,g=nv('g'),p=nv('p'),num=($('#e_no')?.value||'').trim().replace(/-1$/,''),img=ph;
-  if(k==='w'){const nid=/^\d{4,7}$/.test(num)?num+'-1':'u'+st.next;if(st.w.some(x=>x.id===nid))return toast('이미 담은 품번이에요');dlg.close();act('추가했어요',()=>{st.next++;st.w.push({id:nid,n,f:'',p,c:null,v:null,u:null,b:null,...(img?{img}:{})})})}
-  else{dlg.close();act('추가했어요',()=>{const nid='u'+st.next++;if(k==='c')st.cw.push({id:nid,n,g,img});else{st.c.push({id:nid,n,img});st.f[nid]=1}})}}});
-addEventListener('storage',e=>{if(e.key===KEY&&e.newValue){try{const o=JSON.parse(e.newValue);if(valid(o)){st=o;render()}}catch(x){}}});
-render();
-pull(mineIds());
+  if(k==='w'){const nid=/^\d{4,7}$/.test(num)?num+'-1':'u'+Date.now().toString(36);if(st.w.some(x=>x.id===nid))return toast('이미 담은 품번이에요');dlg.close();act('추가했어요',()=>{st.w.push({id:nid,n,f:'',p,c:null,v:null,u:null,b:null,...(img?{img}:{})})})}
+  else{dlg.close();act('추가했어요',()=>{const nid='u'+Date.now().toString(36);if(k==='c')st.cw.push({id:nid,n,g,img});else{st.c.push({id:nid,n,img});st.f[nid]=1}})}}});
+addEventListener('storage',e=>{if(e.key===KEY&&e.newValue){try{const o=JSON.parse(e.newValue);if(valid(o)){st=o;acct=rd(AK);render()}}catch(x){}}});
+render();setSync('');
+syncNow().then(()=>pull(mineIds()));
 }
 </script>
 </body>
