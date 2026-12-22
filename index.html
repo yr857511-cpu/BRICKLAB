@@ -329,6 +329,7 @@ dialog{background:var(--bg)}
 .c0,.c3{background:#c8102e}.c1{background:#0b5cad}.c2{background:#ffcf1a;color:#000}.c4{background:#0f7a3d}.c3{background:#ff8a1f;color:#000}
 .esoon{background:#c8102e}.esale{background:#0b5cad}.enext{background:#ffcf1a;color:#000}.egone,.eno{background:#3a4166}
 @media(max-width:720px){.sky .wd{padding-bottom:62px}.city{width:2100px;height:96px}.sky{margin-bottom:20px}.shelf.no{margin-top:-20px}.yr{font-size:20px!important;padding:7px 11px 8px}}
+.pic.bf .r{clip-path:inset(6% 1.5% 1.5%)}
 </style>
 </head>
 <body>
@@ -337,7 +338,7 @@ dialog{background:var(--bg)}
  <div class="tabs" role="tablist"><button role="tab" data-t="fig">피규어</button><button role="tab" data-t="set">세트</button><button role="tab" data-t="buy">살 것</button></div>
  <button class="txt" id="set">설정</button>
 </div></header>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="key" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feColorMatrix values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 -7 -7 -7 0 19" result="a"/><feMorphology in="a" operator="erode" radius=".45"/></filter></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="key" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feColorMatrix values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 -7 -7 -7 0 19" result="a"/><feMorphology in="a" operator="erode" radius="1"/><feGaussianBlur stdDeviation=".45" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter></svg>
 <main id="app"></main>
 <dialog id="dlg"></dialog>
 <div id="toast" popover="manual"></div>
