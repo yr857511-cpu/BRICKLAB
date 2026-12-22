@@ -311,6 +311,24 @@ dialog{background:var(--bg)}
 .gh.soon .tip,.gh.gone .tip,.gh.soon .tip::before,.gh.gone .tip::before{color:#fff!important;border-color:#fff!important;opacity:1}
 .rk{white-space:nowrap}
 @media(max-width:720px){.r:not(.cu):not(.bo){grid-template-columns:20px 46px minmax(0,1fr) 80px 58px}}
+/* 색 */
+.sky{position:relative;overflow:hidden;border-bottom:var(--p) solid #000;margin-bottom:26px;--far:#5b2a78;background:linear-gradient(#2b1d63 0 34%,#4a2580 0 52%,#7d2f8c 0 68%,#c43f7c 0 82%,#f0705a 0)}
+.sky.set{--far:#14629a;background:linear-gradient(#0c2d6b 0 34%,#10428f 0 52%,#1762b5 0 68%,#2389d3 0 82%,#5cc0ea 0)}
+.sky.buy{--far:#0f6b57;background:linear-gradient(#0b3b4a 0 34%,#0d5257 0 52%,#127062 0 68%,#2a9a6a 0 82%,#8fd06a 0)}
+.sky .wd{position:relative;padding-top:1px;padding-bottom:88px}
+.sky h1{text-shadow:3px 3px 0 #141830}.sky .lead{color:#fff;margin-bottom:0}.sky .lead .tip{color:#fff}
+.city{position:absolute;right:0;bottom:0;width:2800px;height:128px;max-width:none}
+.shelf.no{margin-top:-26px;padding-top:0;border-bottom:var(--p) solid #000;background:#141830}.shelf.no .gauge{margin-top:0;padding-top:0}
+.gauge i.mix{background:repeating-linear-gradient(90deg,#e3202b 0 60px,#ffcf1a 0 120px,#1e78d2 0 180px,#23a455 0 240px,#ff8a1f 0 300px);-webkit-mask:linear-gradient(90deg,transparent 6px,#000 0 24px,transparent 0) 0 0/30px 6px repeat-x,linear-gradient(#000,#000) 0 6px/100% 100% no-repeat;mask:linear-gradient(90deg,transparent 6px,#000 0 24px,transparent 0) 0 0/30px 6px repeat-x,linear-gradient(#000,#000) 0 6px/100% 100% no-repeat}
+.card>.pic,.r>.th{background:radial-gradient(ellipse 50% 56% at 50% 54%,color-mix(in srgb,var(--k,#a9dcff) 10%,#fff) 0 78%,color-mix(in srgb,var(--k,#a9dcff) 35%,#fff) 0 100%,var(--k,#a9dcff) 0)!important}.grid.sets .card>.pic,.r>.th{background:radial-gradient(ellipse 66% 60% at 50% 52%,color-mix(in srgb,var(--k,#a9dcff) 10%,#fff) 0 78%,color-mix(in srgb,var(--k,#a9dcff) 35%,#fff) 0 100%,var(--k,#a9dcff) 0)!important}
+.card>.pic .pic,.r>.th .pic{background-color:transparent!important}
+:is(.card,.r):nth-child(7n+1){--k:#ffbe3d}:is(.card,.r):nth-child(7n+2){--k:#6cc0ff}:is(.card,.r):nth-child(7n+3){--k:#ff917a}:is(.card,.r):nth-child(7n+4){--k:#7fd67f}:is(.card,.r):nth-child(7n+5){--k:#b995ff}:is(.card,.r):nth-child(7n+6){--k:#ffe34d}:is(.card,.r):nth-child(7n){--k:#5fd9cc}
+.card{--off:#d9817f}.card.d{--off:#7fa3dc}.card.c{--off:#dcb84a}
+.yr{justify-self:start;color:#fff;padding:9px 14px 10px;box-shadow:var(--box),inset 0 -4px 0 rgba(0,0,0,.22);margin:36px var(--p) 18px!important}.yr:first-child{margin-top:var(--p)!important}
+.yr small{color:inherit!important}.yr .tip{color:inherit;margin:-8px -6px -8px -8px}
+.c0,.c3{background:#c8102e}.c1{background:#0b5cad}.c2{background:#ffcf1a;color:#000}.c4{background:#0f7a3d}.c3{background:#ff8a1f;color:#000}
+.esoon{background:#c8102e}.esale{background:#0b5cad}.enext{background:#ffcf1a;color:#000}.egone,.eno{background:#3a4166}
+@media(max-width:720px){.sky .wd{padding-bottom:62px}.city{width:2100px;height:96px}.sky{margin-bottom:20px}.shelf.no{margin-top:-20px}.yr{font-size:20px!important;padding:7px 11px 8px}}
 </style>
 </head>
 <body>
@@ -410,8 +428,9 @@ const getF=id=>FM.get(id)||customs().find(c=>c.id===id);
 const wImg=(w,s)=>w.img||(w.slug?FS(w.id,s):sImg(w.id,s));
 
 /* 화면 상태 */
-const ui={t:'fig',fq:'',fb:'',fo:'',fv:'k',fy:'',sy:'',sq:'',sb:'',so:'',bt:'w',bs:'end',lim:90};
+const ui={t:'fig',fq:'',fb:'',fo:'',fv:'k',fy:'',sy:'',sq:'',sb:'',so:'',bt:'w',bs:'end',sv:'y',lim:90};
 try{Object.assign(ui,JSON.parse(sessionStorage.getItem('bricklab_ui')||'{}'),{lim:90})}catch(e){}
+if(!/^[01]?$/.test(ui.so))ui.so='';
 const pic=(src,cls='',tag='',alt='',alt2='',br=0)=>`<span class="pic ${cls}${src?'':' none'}"><img loading="lazy" decoding="async"${alt2?` data-f="${esc(alt2)}"`:''} src="${esc(src)}" alt="${esc(alt)}"${br?` style="filter:brightness(${br})"`:''}>${tag?`<i class="tag" style="font-style:normal">${tag}</i>`:''}</span>`;
 addEventListener('error',e=>{const i=e.target;if(i.tagName!=='IMG')return;if(i.dataset.f){i.src=i.dataset.f;delete i.dataset.f}else if(i.parentNode.classList.contains('pic'))i.parentNode.classList.add('none');else i.remove()},true);
 const CKP='<svg class="i" viewBox="0 0 5 5"><path d="M2 0h1v5H2zM0 2h5v1H0z"/></svg>';
@@ -426,7 +445,10 @@ const group=(l,y)=>{const m=new Map();l.forEach(f=>{const k=base(f);m.has(k)||m.
 const byYear=(l,own,sub,yy)=>[...new Set(l.map(x=>x.y))].sort((a,b)=>b-a).filter(y=>!yy||y===+yy).flatMap(y=>{const a=l.filter(x=>x.y===y),r=sub(a,y);return r.length?[{head:yHead(y,a.filter(own).length,a.length)},...r]:[]});
 const fList=()=>{const l=fHit();return ui.fv==='y'&&ui.fb!=='c'?byYear(l,f=>st.f[f.id],group,ui.fy):group(l)};
 const sHit=()=>{const q=norm(ui.sq);return S.filter(s=>(!ui.sb||s.b===ui.sb)&&(!q||s.q.includes(q)))};
-const sList=()=>byYear(sHit(),s=>st.s[s.id],a=>a.filter(s=>!ui.so||(ui.so==='1'||ui.so==='0'?(ui.so==='1')===!!st.s[s.id]:stat(s.id).t===ui.so)),ui.sy);
+const endKey=s=>{const x=stat(s.id);return{soon:'0',sale:'1',next:'2',gone:'3','':'4'}[x.t]+(x.t==='soon'||x.t==='sale'?x.m:'')};
+const byEnd=l=>{const m=new Map();l.forEach(s=>{const k=endKey(s);m.has(k)||m.set(k,[]);m.get(k).push(s)});return[...m.keys()].sort().flatMap((k,i)=>{const a=m.get(k),v=a.filter(s=>!ui.so||(ui.so==='1')===!!st.s[s.id]),x=stat(a[0].id);return v.length?[{head:yHead(x.g,a.filter(s=>st.s[s.id]).length,a.length,'e'+(x.t||'no'),i?'':tip(ENDTIP))},...v]:[]})};
+const ENDTIP='레고가 단종 날짜를 미리 알려 주지 않아서 해외 레고 사이트들이 예상한 달이에요. 2026년 12월 22일에 확인했어요';
+const sList=()=>ui.sv==='r'?byEnd(sHit()):byYear(sHit(),s=>st.s[s.id],a=>a.filter(s=>!ui.so||(ui.so==='1')===!!st.s[s.id]),ui.sy);
 const YF=[...new Set(F.map(f=>f.y))].sort((a,b)=>b-a),YS=[...new Set(S.map(s=>s.y))].sort((a,b)=>b-a);
 const yrs=(k,l)=>`<div class="yrs">${[['','모든 연도'],...l.map(y=>[y,y])].map(([v,n])=>`<button data-seg="${k}" data-v="${v}" aria-pressed="${String(ui[k])===String(v)}">${n}</button>`).join('')}</div>`;
 const near=f=>Array.isArray(f.alt)&&f.alt[0]==='~'&&!st.ph?.[f.id];
@@ -435,8 +457,8 @@ const fPic=(f,cls='',s)=>{const a=f.alt;if(Array.isArray(a)&&a[0]!=='~'&&!st.ph?
 const sPic=(s,cls='',z)=>pic(sImg(s.id,z),cls,'',s.k,s.f.length?fImg(s.f[0].f,z):'');
 const fCard=(f,ys)=>{const n=st.f[f.id]||0,sub=f.b==='c'?'':ys===undefined?'1종':f.y+'년';return `<div class="card ${f.b}"><button class="pic" data-fo="${esc(f.id)}" style="padding:0" aria-label="${esc(f.k)}">${fPic(f)}</button>${chk(n,f.id,'fc',f.k,n)}<button class="tx" data-fo="${esc(f.id)}"><b>${esc(f.k)}</b><span>${esc(sub)}</span></button></div>`};
 const gCard=g=>{if(g.l.length===1&&(g.l[0].b==='c'||g.l[0].k===g.n))return fCard(g.l[0]);const h=g.l.filter(f=>st.f[f.id]),r=h.find(f=>fImg(f))||g.l.find(f=>typeof f.alt==='string'||!f.alt)||g.l.find(f=>fImg(f))||g.l[0],k=`data-go="${esc(g.key)}" data-y="${g.y||''}"`;return `<div class="card ${g.l[0].b}"><button class="pic" ${k} style="padding:0" aria-label="${esc(g.n)}">${fPic(r)}</button><button class="pl" ${k} tabindex="-1" aria-hidden="true"><span class="pb">${h.length?`<span class="fl" style="width:100%;clip-path:inset(0 ${100-(h.length===g.l.length?4:Math.min(3,Math.ceil(h.length/g.l.length*4)))*25}% 0 0)"><i style="width:100%"></i></span>`:''}</span></button><button class="tx" ${k}><b>${esc(g.n)}</b><span class="num">${h.length?`${g.l.length}종 중 ${h.length}개`:`${g.l.length}종`}</span></button></div>`};
-const yHead=(y,a,b)=>`<h2 class="yr">${y}<small class="num">${a?`${b}개 중 ${a}개`:`${b}개`}</small></h2>`;
-const sCard=s=>{return `<div class="card ${s.b}"><button class="pic" data-so="${esc(s.id)}" style="padding:0">${sPic(s)}${stat(s.id).t==='gone'?'':sTag(s.id)}</button>${chk(st.s[s.id],s.id,'sc',s.k)}<button class="tx" data-so="${esc(s.id)}"><b>${esc(s.k)}</b><span>${esc(no(s.id))}${s.f.length?`, 피규어 ${s.f.length}종`:''}</span></button></div>`};
+const yHead=(y,a,b,c,x='')=>`<h2 class="yr ${c||'c'+y%5}"><span>${y}</span><small class="num">${a?`${b}개 중 ${a}개`:`${b}개`}</small>${x}</h2>`;
+const sCard=s=>{return `<div class="card ${s.b}"><button class="pic" data-so="${esc(s.id)}" style="padding:0">${sPic(s)}${ui.sv==='r'||stat(s.id).t==='gone'?'':sTag(s.id)}</button>${chk(st.s[s.id],s.id,'sc',s.k)}<button class="tx" data-so="${esc(s.id)}"><b>${esc(s.k)}</b><span>${esc(no(s.id))}${s.f.length?`, 피규어 ${s.f.length}종`:''}</span></button></div>`};
 let cur=[],mk=gCard,qt;
 const fill=()=>{$('#g').innerHTML=cur.slice(0,ui.lim).map(x=>x.head||mk(x)).join('')||`<div class="empty" style="grid-column:1/-1">${ui.t==='fig'&&ui.fo==='1'&&!ui.fq?'아직 체크한 피규어가 없어요<br><button class="btn" data-clear>전체 보기</button>':'찾는 게 없어요'}</div>`};
 const io=new IntersectionObserver(e=>{if(e[0].isIntersecting&&ui.lim<cur.length){const a=ui.lim;ui.lim+=90;$('#g').insertAdjacentHTML('beforeend',cur.slice(a,ui.lim).map(x=>x.head||mk(x)).join(''));io.unobserve($('#more'));io.observe($('#more'))}},{rootMargin:'900px'});
@@ -446,30 +468,35 @@ const low=w=>prices(w).sort((a,b)=>a[1]-b[1])[0];
 const off=w=>{const l=low(w);return l&&w.p>l[1]?Math.round((1-l[1]/w.p)*100):0};
 const figTx=w=>{const s=SM.get(w.id);return w.f||(s?s.f.map(x=>x.f.k).join(', '):'')||''};
 
-const gauge=(a,b,c)=>{const p=b?a/b*100:0;return `<div class="gauge" role="img" aria-label="${pct(p)}"><b></b>${a?`<i style="width:max(30px,round(down,${p}%,30px));--c:${c}"></i>`:''}<span class="wd">${pct(p)}</span></div>`};
+const gauge=(a,b,c)=>{const p=b?a/b*100:0;return `<div class="gauge" role="img" aria-label="${pct(p)}"><b></b>${a?`<i${c?'':' class="mix"'} style="width:max(30px,round(down,${p}%,30px));${c?`--c:${c}`:''}"></i>`:''}<span class="wd">${pct(p)}</span></div>`};
 const pct=p=>(p===0||p>=100?Math.round(p):p<10?Math.max(.1,p).toFixed(1):Math.floor(p))+'%';
+/* 도시 배경: 탭마다 하늘색이 다르다 */
+const CITY=(()=>{let s=7;const R=n=>(s=(s*16807)%2147483647)%n;const row=(max,min,f,win)=>{let x=0,o='';while(x<1400){const w=9+R(12),h=min+R(max-min);o+=`<path fill="${f}" d="M${x} ${64-h}h${w}v${h}h-${w}z${R(3)?'':`M${x+(w>>1)} ${60-h}h1v4h-1z`}${R(3)?'':`M${x+2} ${62-h}h${w-4}v2h-${w-4}z`}"/>`;if(win){let d='';for(let a=x+2;a<x+w-2;a+=3)for(let b=66-h;b<62;b+=4)if(R(5)<2)d+=`M${a} ${b}h1v2h-1z`;o+=`<path fill="#ffd23f" d="${d}"/>`}x+=w+(win?R(5):0)}return o};
+ return `<svg class="city" viewBox="0 0 1400 64" shape-rendering="crispEdges" aria-hidden="true">${row(50,16,'var(--far)',0)}${row(36,6,'#141830',1)}</svg>`})();
+const sky=(k,h)=>`<div class="sky ${k}">${CITY}<div class="wd">${h}</div></div>`;
 function vFig(){
  const bn={m:'마블',d:'DC'}[ui.fb],pool=bn?F.filter(f=>f.b===ui.fb):F,own=pool.filter(f=>st.f[f.id]).length;let val=0;for(const id in st.f)if(st.p[id])val+=st.p[id].v*st.f[id];
  cur=fList();mk=gCard;
- return `<div class="wd"><h1>${own?`${bn?bn+' ':''}${nf(own)}개 모았어요`:'어떤 피규어가 있나요?'}</h1><p class="lead">${own?`<span>전체 ${nf(pool.length)}개</span>`:`<span>피규어 아래 발판을 누르면 내 것이 돼요</span>`}${val?`<span style="display:flex;align-items:center">시세 합계 ${won(val)}${tip('시세를 아는 피규어만 더한 값이에요')}</span>`:''}</p></div>${own?`<div class="shelf no">${gauge(own,pool.length,{m:'var(--red)',d:'#3b82d0'}[ui.fb]||'var(--yel)')}</div>`:''}<div class="wd"><div class="tool f">${srch('fq','이름 찾기')}${ui.fb==='c'?'':seg('fv',[['k','캐릭터'],['y','연도']])}${seg('fb',[['','전체'],['m','마블'],['d','DC'],['c','커스텀']]).replace('seg','seg br')}${opt('fo','보기',[['','모두'],['1','있는 것'],['0','없는 것']])}${ui.fb==='c'?'<button class="btn" data-addc>추가</button>':''}</div>${ui.fv==='y'&&ui.fb!=='c'?yrs('fy',YF):''}<div class="grid" id="g"></div><div id="more"></div></div>`}
+ return `${sky('fig',`<h1>${own?`${bn?bn+' ':''}${nf(own)}개 모았어요`:'어떤 피규어가 있나요?'}</h1><p class="lead">${own?`<span>전체 ${nf(pool.length)}개</span>`:`<span>피규어 아래 발판을 누르면 내 것이 돼요</span>`}${val?`<span style="display:flex;align-items:center">시세 합계 ${won(val)}${tip('시세를 아는 피규어만 더한 값이에요')}</span>`:''}</p>`)}${own?`<div class="shelf no">${gauge(own,pool.length,{m:'var(--red)',d:'#3b82d0'}[ui.fb]||'')}</div>`:''}<div class="wd"><div class="tool f">${srch('fq','이름 찾기')}${ui.fb==='c'?'':seg('fv',[['k','캐릭터'],['y','연도']])}${seg('fb',[['','전체'],['m','마블'],['d','DC'],['c','커스텀']]).replace('seg','seg br')}${opt('fo','보기',[['','모두'],['1','있는 것'],['0','없는 것']])}${ui.fb==='c'?'<button class="btn" data-addc>추가</button>':''}</div>${ui.fv==='y'&&ui.fb!=='c'?yrs('fy',YF):''}<div class="grid" id="g"></div><div id="more"></div></div>`}
 function vSet(){cur=sList();mk=sCard;const bn={m:'마블',d:'DC'}[ui.sb],pool=bn?S.filter(s=>s.b===ui.sb):S,n=pool.filter(s=>st.s[s.id]).length;
- return `<div class="wd"><h1>${n?`${bn||''} 세트 ${nf(n)}개 있어요`:'어떤 세트가 있나요?'}</h1><p class="lead">${n?`전체 ${nf(pool.length)}개`:'세트를 고르면 안에 든 피규어도 같이 체크돼요'}</p></div>${n?`<div class="shelf no">${gauge(n,pool.length,{m:'var(--red)',d:'#3b82d0'}[ui.sb]||'var(--yel)')}</div>`:''}<div class="wd"><div class="tool">${srch('sq','세트 이름이나 품번 찾기')}${seg('sb',[['','전체'],['m','마블'],['d','DC']])}${opt('so','보기',[['','모두'],['1','있는 것'],['0','없는 것'],['soon','곧 단종'],['sale','판매 중'],['gone','단종'],['next','출시 예정']])}</div>${yrs('sy',YS)}<div class="grid sets" id="g"></div><div id="more"></div></div>`}
+ return `${sky('set',`<h1>${n?`${bn||''} 세트 ${nf(n)}개 있어요`:'어떤 세트가 있나요?'}</h1><p class="lead">${n?`전체 ${nf(pool.length)}개`:'세트를 고르면 안에 든 피규어도 같이 체크돼요'}</p>`)}${n?`<div class="shelf no">${gauge(n,pool.length,{m:'var(--red)',d:'#3b82d0'}[ui.sb]||'')}</div>`:''}<div class="wd"><div class="tool f">${srch('sq','이름, 품번 찾기')}${seg('sv',[['y','연도'],['r','단종']])}${seg('sb',[['','전체'],['m','마블'],['d','DC']]).replace('seg','seg br')}${opt('so','보기',[['','모두'],['1','있는 것'],['0','없는 것']])}</div>${ui.sv==='r'?'':yrs('sy',YS)}<div class="grid sets" id="g"></div><div id="more"></div></div>`}
 function vBuy(){
- const seen=st.w.filter(w=>w.b>0),t=ui.bt;let h='';
+ const seen=st.w.filter(w=>w.b>0),t=ui.bt;let h='',top;
  if(t==='w'){
   const sum=st.w.reduce((a,w)=>a+(low(w)?.[1]||w.p||0),0),full=st.w.reduce((a,w)=>a+(w.p||0),0);
   h+=`<h1>다 사려면 <span style="white-space:nowrap">${won(sum)}</span></h1><p class="lead">정가로는 ${won(full)}${tip('쿠팡, 네이버, 중고 중 가장 싼 값으로 더했어요. 없으면 정가로 더해요')}</p>`}
  if(t==='b'){const l=st.b.filter(x=>!x.cu),sp=l.reduce((a,w)=>a+(w.b||0),0),sv=l.reduce((a,w)=>a+(w.b&&w.p?w.p-w.b:0),0);
   h+=`<h1>${sp?won(sp)+' 썼어요':'아직 산 것이 없어요'}</h1><p class="lead">${sv>0?`정가보다 ${won(sv)} 아꼈어요`:'살 것에서 샀어요를 누르면 여기로 와요'}</p>`}
  if(t==='c')h+=`<h1>커스텀 ${st.cw.length}개</h1><p class="lead">다 사려면 £${st.cw.reduce((a,w)=>a+(w.g||0),0).toFixed(2)}</p>`;
+ top=sky('buy',h);h='';
  if(t==='w'&&seen.length&&!st.asked)h+=`<div class="note"><p>산 가격이 적힌 세트가 ${seen.length}개 있어요. 산 것으로 옮길까요?</p><button class="btn sm pri" data-mv>옮기기</button><button class="btn sm" data-keep>그대로</button></div>`;
  h+=`<div class="tool one">${seg('bt',[['w','세트'],['c','커스텀'],['b','산 것']])}<span style="flex:1" class="spc"></span>${t==='w'?opt('bs','순서',[['end','단종순'],['pr','순위순'],['off','할인순'],['lo','싼 순']]):''}${t!=='b'?`<button class="btn pri" data-add="${t}">추가</button>`:''}</div>`;
  if(t==='w'){
   let l=st.w.map((w,i)=>({w,i}));if(ui.bs==='end')l.sort((a,b)=>sKey(a.w.id)<sKey(b.w.id)?-1:sKey(a.w.id)>sKey(b.w.id)?1:a.i-b.i);if(ui.bs==='off')l.sort((a,b)=>off(b.w)-off(a.w));if(ui.bs==='lo')l.sort((a,b)=>(low(a.w)?.[1]||a.w.p||0)-(low(b.w)?.[1]||b.w.p||0));
-  h+=l.length?`<div class="tb"><div class="r h"><span>순위</span><span></span><span>세트</span><span class="n">정가</span><span class="n">쿠팡</span><span class="n">네이버</span><span class="n">중고</span><span class="n">할인</span><span class="n">시세${tip('브릭링크에서 최근 6개월 동안 새것으로 팔린 평균 값이에요')}</span><span></span></div>${l.map(({w,i},j)=>{const g=ui.bs==='end'?stat(w.id).g:'',hd=g&&(!j||stat(l[j-1].w.id).g!==g)?`<div class="gh ${stat(w.id).t}"><b>${g}</b><span class="num">${l.filter(x=>stat(x.w.id).g===g).length}개</span>${j?'':tip('레고가 단종 날짜를 미리 알려 주지 않아서 해외 레고 사이트들이 예상한 달이에요. 2026년 12월 22일에 확인했어요')}</div>`:'';const lo=low(w),o=off(w),c=v=>`<span class="n c num${lo&&v===lo[1]?' lo':''}">${v?nf(v):''}</span>`;return hd+`<div class="r"><span class="rk num">${i+1}</span><button class="pic th" data-wo="${esc(w.id)}" aria-label="${esc(w.n)}">${pic(wImg(w))}</button><button class="nm" data-wo="${esc(w.id)}"><b>${esc(w.n)}</b><span>${esc([/^\d/.test(w.id)?no(w.id):'',figTx(w)].filter(Boolean).join(', '))}</span>${g?'':sTag(w.id)}</button><span class="n c num">${w.p?nf(w.p):''}</span>${c(w.c)}${c(w.v)}${c(w.u)}<span class="n off num">${o?o+'%':''}</span><span class="n c num">${st.p[w.id]?nf(st.p[w.id].v):''}</span><span class="mob num">${nf(lo?.[1]||w.p||0)}<small>${lo?lo[0]+(o?` <span style="color:var(--ok);font-weight:700">${o}%</span>`:''):'정가'}</small></span><button class="btn sm" data-got="${esc(w.id)}">샀어요</button></div>`}).join('')}</div>`:'<div class="empty">살 세트가 없어요</div>'}
+  h+=l.length?`<div class="tb"><div class="r h"><span>순위</span><span></span><span>세트</span><span class="n">정가</span><span class="n">쿠팡</span><span class="n">네이버</span><span class="n">중고</span><span class="n">할인</span><span class="n">시세${tip('브릭링크에서 최근 6개월 동안 새것으로 팔린 평균 값이에요')}</span><span></span></div>${l.map(({w,i},j)=>{const g=ui.bs==='end'?stat(w.id).g:'',hd=g&&(!j||stat(l[j-1].w.id).g!==g)?`<div class="gh ${stat(w.id).t}"><b>${g}</b><span class="num">${l.filter(x=>stat(x.w.id).g===g).length}개</span>${j?'':tip(ENDTIP)}</div>`:'';const lo=low(w),o=off(w),c=v=>`<span class="n c num${lo&&v===lo[1]?' lo':''}">${v?nf(v):''}</span>`;return hd+`<div class="r"><span class="rk num">${i+1}</span><button class="pic th" data-wo="${esc(w.id)}" aria-label="${esc(w.n)}">${pic(wImg(w))}</button><button class="nm" data-wo="${esc(w.id)}"><b>${esc(w.n)}</b><span>${esc([/^\d/.test(w.id)?no(w.id):'',figTx(w)].filter(Boolean).join(', '))}</span>${g?'':sTag(w.id)}</button><span class="n c num">${w.p?nf(w.p):''}</span>${c(w.c)}${c(w.v)}${c(w.u)}<span class="n off num">${o?o+'%':''}</span><span class="n c num">${st.p[w.id]?nf(st.p[w.id].v):''}</span><span class="mob num">${nf(lo?.[1]||w.p||0)}<small>${lo?lo[0]+(o?` <span style="color:var(--ok);font-weight:700">${o}%</span>`:''):'정가'}</small></span><button class="btn sm" data-got="${esc(w.id)}">샀어요</button></div>`}).join('')}</div>`:'<div class="empty">살 세트가 없어요</div>'}
  if(t==='c')h+=st.cw.length?`<div class="tb">${st.cw.map((w,i)=>`<div class="r cu"><button class="pic th" data-wo="${esc(w.id)}" aria-label="${esc(w.n)}">${pic(wImg(w))}</button><button class="nm" data-wo="${esc(w.id)}"><b>${esc(w.n)}</b></button><span class="n lo num">${w.g?'£'+w.g.toFixed(2):''}</span><button class="btn sm" data-got="${esc(w.id)}">샀어요</button></div>`).join('')}</div>`:'<div class="empty">살 커스텀 피규어가 없어요</div>';
  if(t==='b')h+=st.b.length?`<div class="tb">${st.b.map((w,i)=>`<div class="r bo"><button class="pic th" data-bo="${i}" aria-label="${esc(w.n)}">${pic(wImg(w))}</button><button class="nm" data-bo="${i}"><b>${esc(w.n)}</b><span>${esc([/^\d/.test(w.id)?no(w.id):'커스텀',w.dt].filter(Boolean).join(', '))}</span></button><span class="n c num">${w.p?'정가 '+nf(w.p):''}</span><span class="n lo num">${w.b?(w.cu?'£'+w.b:nf(w.b)):''}</span><button class="btn sm" data-back="${i}">되돌리기</button></div>`).join('')}</div>`:'';
- return '<div class="wd">'+h+'</div>'}
+ return top+'<div class="wd">'+h+'</div>'}
 function render(){
  clearTimeout(qt);
  $$('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===ui.t));
