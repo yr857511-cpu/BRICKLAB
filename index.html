@@ -582,8 +582,21 @@ async function pull(ids,force){
 const mineIds=()=>[...Object.keys(st.f),...st.w.map(w=>w.id),...Object.keys(st.s)];
 
 /* 상세 창 */
-const dlg=$('#dlg');let re=null,stack=[],going=0;
-const open=(h,ag,wide)=>{const same=going===2;if(dlg.open&&!going&&re)stack.push([re,dlg.scrollTop]);if(!dlg.open)stack=[];re=ag||null;const y=same?dlg.scrollTop:0;dlg.className=wide?'wide':'';dlg.innerHTML=`<div class="bar2">${stack.length?'<button data-bk>뒤로</button>':''}<button data-close>닫기</button></div><div class="sh">${h}</div>`;if(!dlg.open)dlg.showModal();dlg.scrollTop=y};
+const dlg=$('#dlg');let re=null,bf=null,stack=[],going=0;
+const open=(h,ag,wide,bk)=>{const same=going===2;if(dlg.open&&!going&&bf)stack.push([bf,dlg.scrollTop]);if(!dlg.open)stack=[];re=ag||null;bf=bk||re;const y=same?dlg.scrollTop:0;dlg.className=wide?'wide':'';dlg.innerHTML=`<div class="bar2">${stack.length?'<button data-bk>뒤로</button>':''}<button data-close>닫기</button></div><div class="sh">${h}</div>`;if(!dlg.open)dlg.showModal();dlg.scrollTop=y;if(!going)deeper()};
+/* 뒤로 밀기: 창과 탭을 브라우저 기록에 남긴다. d는 열린 창의 깊이, r은 처음 탭 */
+history.scrollRestoration='manual';
+let H={t:ui.t,d:0,r:1},root=ui.t,rootY=0;history.replaceState(H,'');
+const depth=()=>dlg.open?stack.length+1:0;
+const deeper=()=>{while(H.d<depth()){H={...H,d:H.d+1};history.pushState(H,'')}};
+const goTab=t=>{if(t===ui.t)return scrollTo(0,0);
+ if(H.r){rootY=scrollY;H={t,d:0};history.pushState(H,'')}else if(t===root)return history.back();else{H={t,d:0};history.replaceState(H,'')}
+ ui.t=t;ui.lim=90;render();scrollTo(0,0)};
+addEventListener('popstate',e=>{const s=e.state;if(!s)return;H=s;if(s.r)root=s.t;
+ if(s.d>depth())return history.go(depth()-s.d);
+ if(s.d<depth()){if(s.d===0)dlg.close();else{while(stack.length>s.d)stack.pop();back()}}
+ if(s.t!==ui.t){ui.t=s.t;ui.lim=90;render();scrollTo(0,s.r?rootY:0)}});
+dlg.addEventListener('close',()=>{if(!dlg.open&&H.d>0)history.go(-H.d)});
 const back=()=>{const[f,y]=stack.pop();going=1;f();going=0;dlg.scrollTop=y};
 const again=()=>{if(dlg.open&&re){going=2;re();going=0}};
 function oGroup(key,y){const l=fHit().filter(f=>base(f)===key&&(!y||f.y===+y));if(!l.length)return dlg.close();const h=l.filter(f=>st.f[f.id]).length;open(`<h2>${esc(key.slice(2))}</h2><p class="sub num">${y?y+'년, ':''}${l.length}종 중 ${h}종 있어요</p><div class="grid vs">${l.map(f=>fCard(f,!y)).join('')}</div>`,()=>oGroup(key,y),true)}
@@ -605,7 +618,7 @@ function oWish(id){const cu=st.cw.some(x=>x.id===id),L=cu?st.cw:st.w,i=L.findInd
  <form id="ef" data-id="${esc(id)}"><div class="fd">${fld('pr','순위',i+1,'w')}${cu?fld('g','가격 (£)',w.g,'w'):fld('p','정가',w.p)}${cu?'':fld('c','쿠팡',w.c)+fld('v','네이버',w.v)+fld('u','중고',w.u)}</div>
  <div class="row" style="margin-top:14px"><button class="btn pri">저장</button><button type="button" class="btn" data-got="${esc(id)}">샀어요</button></div></form>
  ${cu?(w.slug?`<div class="row" style="margin-top:10px"><a class="btn" href="https://www.firestartoys.com/products/${esc(w.slug)}.html" target="_blank" rel="noopener noreferrer">판매 페이지 보기</a></div>`:''):priceBox(id,blS(id),'최근 6개월 동안 새것으로 실제 팔린 평균 값이에요. 직접 적으면 적은 값이 먼저 보여요')}${cu?'':shops(id)}
- <div class="row" style="margin-top:12px">${s&&s.f.length?`<button class="btn" data-so="${esc(id)}">피규어 보기</button>`:''}<button class="btn del" data-rm="${esc(id)}">목록에서 빼기</button></div>`)}
+ <div class="row" style="margin-top:12px">${s&&s.f.length?`<button class="btn" data-so="${esc(id)}">피규어 보기</button>`:''}<button class="btn del" data-rm="${esc(id)}">목록에서 빼기</button></div>`,null,false,()=>oWish(id))}
 function oGot(id){const cu=st.cw.some(x=>x.id===id),w=(cu?st.cw:st.w).find(x=>x.id===id);if(!w)return;
  open(`<h2>${esc(w.n)}</h2><p class="sub">얼마에 샀나요?</p><form id="gf" data-id="${esc(id)}"><div class="fd">${fld('b',cu?'산 가격 (£)':'산 가격',w.b||(cu?w.g:low(w)?.[1]||w.p),'w')}</div><div class="row" style="margin-top:14px"><button class="btn pri">산 것으로 옮기기</button></div></form>`)}
 let ph='';
@@ -629,13 +642,13 @@ document.addEventListener('click',e=>{
  if(e.target===dlg)return dlg.close();
  if(!b)return;const d=b.dataset;
  if(d.tip){const t=$('#tipbox'),r=b.getBoundingClientRect();t.textContent=d.tip;try{t.showPopover()}catch(x){}t.style.left=Math.max(10,Math.min(r.left-20,innerWidth-t.offsetWidth-10))+'px';t.style.top=(r.bottom+t.offsetHeight+10>innerHeight?r.top-t.offsetHeight-6:r.bottom+6)+'px';e.preventDefault();return}
- if(d.t){ui.t=d.t;ui.lim=90;render();scrollTo(0,0)}
- else if(b.id==='home'){Object.assign(ui,{t:'fig',fq:'',fb:'',fo:'',fv:'k',fy:'',lim:90});render();scrollTo(0,0)}
+ if(d.t)goTab(d.t)
+ else if(b.id==='home'){Object.assign(ui,{fq:'',fb:'',fo:'',fv:'k',fy:'',lim:90});rootY=0;if(ui.t==='fig'){render();scrollTo(0,0)}else goTab('fig')}
  else if(b.id==='set')oBackup();
  else if('seg'in d){ui[d.seg]=d.v;ui.lim=90;render()}
  else if('clear'in d){ui.fo='';render()}
  else if('close'in d)dlg.close();
- else if('bk'in d)back();
+ else if('bk'in d)history.back();
  else if(d.go)oGroup(d.go,d.y);
  else if('undo'in d){if(undoS){st=JSON.parse(undoS);undoS=null;save();render();again();$('#toast').hidePopover()}}
  else if(d.fo)oFig(d.fo);else if(d.so)oSet(d.so);else if(d.wo)oWish(d.wo);else if(d.got)oGot(d.got);
