@@ -6,8 +6,8 @@
 <title>BRICK LAB</title>
 <meta name="theme-color" content="#eceeef">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M12 18h16v8h8v-8h16v8h6v24H6V26h6z' fill='%23c8102e'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gasoek+One&family=IBM+Plex+Sans+KR:wght@400;700&display=swap">
+<link rel="preload" href="fonts/Galmuri11-Bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Galmuri14.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 :root{--bg:#eceeef;--ink:#000;--sub:#565c61;--off:#c9ced1;--rule:#c3c8cb;--red:#c8102e;--blue:#0055a5;--yel:#ffc900;--ok:#00713a;color-scheme:light}
 *{box-sizing:border-box;min-width:0}
@@ -35,8 +35,8 @@ h1{font:400 clamp(34px,6.4vw,64px)/1.08 "Gasoek One","IBM Plex Sans KR",sans-ser
 .lead{margin:0 0 26px;color:var(--sub);display:flex;align-items:center;flex-wrap:wrap;column-gap:18px}
 /* 내 진열대 */
 .shelf{margin:0 0 30px;position:relative;padding-bottom:22px}
-.shelf>div{display:flex;overflow-x:auto;scrollbar-width:none;padding-inline:max(20px,calc((100vw - 1280px)/2 + 20px))}
-.shelf>div::-webkit-scrollbar{display:none}
+.shelf>.row0{display:flex;overflow-x:auto;scrollbar-width:none;padding-inline:max(20px,calc((100vw - 1280px)/2 + 20px))}
+.shelf>.row0::-webkit-scrollbar{display:none}
 .shelf button{flex:none;width:clamp(96px,12vw,150px);margin-right:-10px}
 .shelf .pic{overflow:visible}
 .shelf::after{content:"";position:absolute;left:0;right:0;bottom:0;height:16px;background:#8d969b}
@@ -149,7 +149,7 @@ main{padding-bottom:100px}
  .tabs button{flex:1;height:56px;text-align:center;font-size:16px}.tabs button[aria-selected=true]::after{top:0;bottom:auto}
  .note p{flex-basis:100%}.note .btn{flex:1}
  h1{margin-top:10px}.lead{margin-bottom:18px;font-size:15px}
- .shelf{margin-bottom:22px}.shelf>div{padding-inline:12px}
+ .shelf{margin-bottom:22px}.shelf>.row0{padding-inline:12px}
  .tool{gap:2px 18px;margin-bottom:18px}.srch{flex-basis:100%}.tool .seg{gap:16px}.tool select{margin-left:auto;font-size:15px}
  .tool.f .srch{flex:1 1 150px}.yrs{margin:-8px 0 16px}
  .tool.one{flex-wrap:nowrap;gap:12px}.tool.one .seg{gap:12px;flex:1}.tool.one .seg button{font-size:15px}.tool.one .spc{display:none}.tool.one .btn{padding:0 12px}
@@ -202,6 +202,71 @@ dialog{border:2px solid var(--ink)}
  .r{padding:9px 9px}.yrs{margin:-6px 0 18px}
  dialog,dialog.wide{border-width:2px 0 0}
 }
+/* 도트풍 */
+@font-face{font-family:G14;src:url(fonts/Galmuri14.woff2) format("woff2");font-display:swap}
+@font-face{font-family:G11;src:url(fonts/Galmuri11-Bold.woff2) format("woff2");font-weight:400 700;font-display:swap}
+:root{--p:3px;--bg:#dfe4e7;--box:0 calc(-1*var(--p)) 0 var(--ink),0 var(--p) 0 var(--ink),calc(-1*var(--p)) 0 0 var(--ink),var(--p) 0 0 var(--ink);--edge:#aab2b7}
+body{font:400 15px/1.6 G14,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-synthesis:none;-webkit-font-smoothing:none;background:var(--bg) linear-gradient(90deg,#ced5d9 9px,transparent 0) 0 0/36px 36px;background:conic-gradient(from 90deg at calc(100% - 9px) calc(100% - 9px),#d2d9dc 25%,transparent 0) 0 0/36px 36px var(--bg)}
+*{border-radius:0!important}
+.tx b,.tx span,.nm span,.mob small,.r.h,.n,.yr small,.sh h3,.sh .sub,.fd label,.li small,.lead,.txt,.btn,.btn.sm,.r .btn,.seg button,.tool .seg button,.tool.one .seg button,.tabs button,select,.tool select,.pb,.nm b,.mob,#toast,#tipbox,.empty{font-size:15px!important;font-weight:400}
+.in{font-size:16px}
+.brand{font:24px/1 G11,sans-serif}
+h1{font:36px/1.25 G11,sans-serif;letter-spacing:0;margin:26px 0 6px}
+.yr{font:24px/1.2 G11,sans-serif;align-items:center}
+.sh h2{font:24px/1.35 G11,sans-serif}
+.rk{font:15px/1 G14,sans-serif}
+.n.lo,.off,.mob{color:var(--ink)}.off{color:var(--ok)}
+header{border-bottom:var(--p) solid var(--ink)}
+.tabs button[aria-selected=true]::after{height:var(--p);bottom:6px}
+.srch,.seg,.yrs,select,.btn,.tb,.note,.big,.step,.sh .in,.sh h3+div:has(>.li),#ar:not(:empty),#toast,#tipbox{border:0!important;box-shadow:var(--box);margin-inline:var(--p)}
+.tool{gap:14px 16px}
+.tool .btn,select{height:44px}.srch .in{height:44px}
+.row{gap:16px}.fd{gap:16px}.fd label.w .in,.fd .in{width:calc(100% - 6px);margin-top:6px}
+.seg button,.yrs button{border-left:var(--p) solid var(--edge);border-right:0}.seg button:first-child,.yrs button:first-child{border-left:0}
+.yrs{margin-block:0 26px}
+.btn{box-shadow:var(--box),inset 0 calc(-1*var(--p)) 0 #c9d0d4;padding-bottom:3px}
+.btn.pri{box-shadow:var(--box),inset 0 calc(-1*var(--p)) 0 #555;background:var(--ink)}
+.btn.del{box-shadow:none}
+.btn:active:not(.del){transform:translateY(var(--p));box-shadow:var(--box);padding-bottom:0}
+.grid,.grid.sets{padding:0 var(--p) var(--p) 0}
+.card{border:var(--p) solid var(--edge);margin:0 calc(-1*var(--p)) calc(-1*var(--p)) 0}
+.pb{box-shadow:inset 0 var(--p) 0 rgba(255,255,255,.38),inset 0 calc(-1*var(--p)) 0 rgba(0,0,0,.2);height:27px}
+.pl .fl i{box-shadow:inset 0 var(--p) 0 rgba(255,255,255,.38),inset 0 calc(-1*var(--p)) 0 rgba(0,0,0,.2)}
+.chk svg,.srch svg{shape-rendering:crispEdges;fill:currentColor;stroke:none}
+.chk svg{width:15px;height:15px}.srch svg{width:18px;height:18px;top:13px;left:13px}
+.r,.li{border-top:var(--p) solid #dfe4e7}.r:first-child,.li:first-child{border-top:0}.r.h+.r{border-top:var(--p) solid var(--ink)}
+dialog{border:var(--p) solid var(--ink)}.bar2{border-bottom:var(--p) solid var(--ink)}.bar2 button{font-size:15px;font-weight:400}
+.step b{font-weight:400}.step button{font-size:18px}
+.tip{font:15px G14}.tip::before{width:17px;height:17px;border-width:2px;font-size:15px}
+:focus-visible{outline:var(--p) solid var(--blue);outline-offset:var(--p)}
+#toast{box-shadow:none;min-height:48px}
+@keyframes snap{from{transform:translateY(6px)}}.chk[aria-pressed=true] .pb{animation:snap .14s steps(2)}
+/* 발판 게이지 */
+.shelf{border-top:var(--p) solid var(--ink);border-bottom:var(--p) solid var(--ink);padding:14px 0 0;margin-bottom:26px}
+.shelf::before,.shelf::after{content:none}
+.shelf>.row0{padding-bottom:0}
+.gauge{position:relative;height:42px;--g:#a4adb2;margin-top:-6px;pointer-events:none}
+.gauge b,.gauge i{position:absolute;left:0;top:0;bottom:0;right:0;background:linear-gradient(90deg,transparent 6px,var(--g) 0 24px,transparent 0) 0 0/30px 6px repeat-x,linear-gradient(rgba(255,255,255,.38) 3px,transparent 0) 0 6px/100% 100% no-repeat,linear-gradient(var(--g),var(--g)) 0 6px/100% 100% no-repeat}
+.gauge i{--g:var(--c,var(--red));right:auto;border-right:0}
+.gauge span{position:absolute;inset:6px 0 0;display:flex;align-items:center;justify-content:flex-end;font:24px/1 G11,sans-serif;color:#000}
+.gauge span.wd{max-width:1280px}
+.shelf.no{padding-top:6px;background:none;border-top:0}
+@media(max-width:720px){
+ h1{font-size:24px;margin-top:20px}.sh h2,.yr{font-size:24px}
+ .tabs{border-top:var(--p) solid var(--ink)}.tabs button{border-left:var(--p) solid var(--ink)}
+ .tool{gap:14px 12px}.tool .seg button{padding:0 2px}.tool.f .seg:not(.br) button{padding:0 9px}
+ .grid.sets .tx b{line-height:1.45}
+ dialog,dialog.wide{border-width:var(--p) 0 0}
+ .r{border-top-width:var(--p)}.nm b{line-height:1.45}
+}
+.yr small{font:15px/1 G14,sans-serif!important}
+:root{--sub:#3f474d}
+.big{width:calc(100% - 2*var(--p))}
+.pb,.pl .fl i{box-shadow:inset 0 calc(-1*var(--p)) 0 rgba(0,0,0,.2)}
+.chk[aria-pressed=true] svg{width:18px;height:15px}
+.gauge b,.gauge i{background:linear-gradient(90deg,transparent 6px,var(--g) 0 24px,transparent 0) 0 0/30px 6px repeat-x,linear-gradient(0deg,rgba(0,0,0,.18) 3px,transparent 0) 0 6px/100% calc(100% - 6px) no-repeat,linear-gradient(var(--g),var(--g)) 0 6px/100% 100% no-repeat}
+@media(max-width:1060px){.r.h+.r{border-top:0!important}}
+@media(max-width:720px){.r{grid-template-columns:16px 46px minmax(0,1fr) 84px 58px;gap:6px;padding:9px 6px}.r .th{width:46px}.r.cu{grid-template-columns:46px minmax(0,1fr) 60px 58px}.r.bo{grid-template-columns:46px minmax(0,1fr) 62px 80px}.nm span{display:none}}
 </style>
 </head>
 <body>
@@ -224,7 +289,7 @@ const $=(q,e=document)=>e.querySelector(q),$$=(q,e=document)=>[...e.querySelecto
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const won=n=>Math.round(n).toLocaleString('ko-KR')+'원',nf=n=>n.toLocaleString('ko-KR');
 const today=()=>{const d=new Date();return d.getFullYear()+'.'+(d.getMonth()+1)+'.'+d.getDate()};
-const CK='<svg class="i" viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>',SI='<svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/></svg>';
+const CK='<svg class="i" viewBox="0 0 7 6"><path d="M6 0h1v2H6zM5 1h1v2H5zM4 2h1v2H4zM3 3h1v2H3zM2 4h1v2H2zM1 3h1v2H1zM0 2h1v2H0z"/></svg>',SI='<svg class="i" viewBox="0 0 9 9"><path d="M2 0h3v1H2zM1 1h1v1H1zM5 1h1v1H5zM0 2h1v3H0zM6 2h1v3H6zM1 5h1v1H1zM5 5h1v1H5zM2 6h3v1H2zM6 6h1v1H6zM7 7h1v1H7zM8 8h1v1H8z"/></svg>';
 
 /* 카탈로그 */
 const IM='https://cdn.rebrickable.com/media/',thumb=(id,s=250)=>`${IM}thumbs/sets/${encodeURIComponent(id.toLowerCase())}.jpg/${s}x${s}p.jpg`;
@@ -296,7 +361,7 @@ const ui={t:'fig',fq:'',fb:'',fo:'',fv:'k',fy:'',sy:'',sq:'',sb:'',so:'',bt:'w',
 try{Object.assign(ui,JSON.parse(sessionStorage.getItem('bricklab_ui')||'{}'),{lim:90})}catch(e){}
 const pic=(src,cls='',tag='',alt='',alt2='',br=0)=>`<span class="pic ${cls}${src?'':' none'}"><img loading="lazy" decoding="async"${alt2?` data-f="${esc(alt2)}"`:''} src="${esc(src)}" alt="${esc(alt)}"${br?` style="filter:brightness(${br})"`:''}>${tag?`<i class="tag" style="font-style:normal">${tag}</i>`:''}</span>`;
 addEventListener('error',e=>{const i=e.target;if(i.tagName!=='IMG')return;if(i.dataset.f){i.src=i.dataset.f;delete i.dataset.f}else if(i.parentNode.classList.contains('pic'))i.parentNode.classList.add('none');else i.remove()},true);
-const CKP='<svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>';
+const CKP='<svg class="i" viewBox="0 0 5 5"><path d="M2 0h1v5H2zM0 2h5v1H0z"/></svg>';
 const chk=(on,id,k,l,n)=>`<button class="chk" aria-pressed="${!!on}" data-${k}="${esc(id)}" aria-label="${esc(l)} 있어요"><span class="pb">${on?n>1?n+'개':CK:CKP}</span></button>`;
 const tip=t=>`<button class="tip" type="button" data-tip="${esc(t)}" aria-label="설명"></button>`;
 const seg=(k,opts)=>`<div class="seg">${opts.map(([v,l])=>`<button data-seg="${k}" data-v="${v}" aria-pressed="${ui[k]===v}">${l}</button>`).join('')}</div>`;
@@ -328,13 +393,15 @@ const low=w=>prices(w).sort((a,b)=>a[1]-b[1])[0];
 const off=w=>{const l=low(w);return l&&w.p>l[1]?Math.round((1-l[1]/w.p)*100):0};
 const figTx=w=>{const s=SM.get(w.id);return w.f||(s?s.f.map(x=>x.f.k).join(', '):'')||''};
 
+const gauge=(a,b,c)=>{const p=b?a/b*100:0;return `<div class="gauge" role="img" aria-label="${pct(p)}"><b></b>${a?`<i style="width:max(30px,round(down,${p}%,30px));--c:${c}"></i>`:''}<span class="wd">${pct(p)}</span></div>`};
+const pct=p=>(p===0||p>=100?Math.round(p):p<10?Math.max(.1,p).toFixed(1):Math.floor(p))+'%';
 function vFig(){
- const own=F.filter(f=>st.f[f.id]).length;let val=0;for(const id in st.f)if(st.p[id])val+=st.p[id].v*st.f[id];
+ const bn={m:'마블',d:'DC'}[ui.fb],pool=bn?F.filter(f=>f.b===ui.fb):F,own=pool.filter(f=>st.f[f.id]).length;let val=0;for(const id in st.f)if(st.p[id])val+=st.p[id].v*st.f[id];
  cur=fList();mk=gCard;
- const mine=Object.keys(st.f).reverse().map(getF).filter(Boolean);
- return `<div class="wd"><h1>${own?`${nf(own)}개 모았어요`:'어떤 피규어가 있나요?'}</h1><p class="lead">${own?`<span>전체 ${nf(F.length)}개</span>`:`<span>피규어 아래 발판을 누르면 내 것이 돼요</span>`}${val?`<span style="display:flex;align-items:center">시세 합계 ${won(val)}${tip('시세를 아는 피규어만 더한 값이에요')}</span>`:''}</p></div>${mine.length?`<div class="shelf"><div>${mine.slice(0,20).map(f=>`<button data-fo="${esc(f.id)}" aria-label="${esc(f.k)}">${fPic(f)}</button>`).join('')}</div></div>`:''}<div class="wd"><div class="tool f">${srch('fq','이름 찾기')}${ui.fb==='c'?'':seg('fv',[['k','캐릭터'],['y','연도']])}${seg('fb',[['','전체'],['m','마블'],['d','DC'],['c','커스텀']]).replace('seg','seg br')}${opt('fo','보기',[['','모두'],['1','있는 것'],['0','없는 것']])}${ui.fb==='c'?'<button class="btn" data-addc>추가</button>':''}</div>${ui.fv==='y'&&ui.fb!=='c'?yrs('fy',YF):''}<div class="grid" id="g"></div><div id="more"></div></div>`}
-function vSet(){cur=sList();mk=sCard;const n=Object.keys(st.s).length;
- return `<div class="wd"><h1>${n?`세트 ${nf(n)}개 있어요`:'어떤 세트가 있나요?'}</h1><p class="lead">${n?`전체 ${nf(S.length)}개`:'세트를 고르면 안에 든 피규어도 같이 체크돼요'}</p><div class="tool">${srch('sq','세트 이름이나 품번 찾기')}${seg('sb',[['','전체'],['m','마블'],['d','DC']])}${opt('so','보기',[['','모두'],['1','있는 것'],['0','없는 것']])}</div>${yrs('sy',YS)}<div class="grid sets" id="g"></div><div id="more"></div></div>`}
+ const mine=Object.keys(st.f).reverse().map(getF).filter(f=>f&&(!ui.fb||f.b===ui.fb));
+ return `<div class="wd"><h1>${own?`${bn?bn+' ':''}${nf(own)}개 모았어요`:'어떤 피규어가 있나요?'}</h1><p class="lead">${own?`<span>전체 ${nf(pool.length)}개</span>`:`<span>피규어 아래 발판을 누르면 내 것이 돼요</span>`}${val?`<span style="display:flex;align-items:center">시세 합계 ${won(val)}${tip('시세를 아는 피규어만 더한 값이에요')}</span>`:''}</p></div>${mine.length&&own?`<div class="shelf"><div class="row0">${mine.slice(0,20).map(f=>`<button data-fo="${esc(f.id)}" aria-label="${esc(f.k)}">${fPic(f)}</button>`).join('')}</div>${gauge(own,pool.length,{m:'var(--red)',d:'#3b82d0'}[ui.fb]||'var(--yel)')}</div>`:''}<div class="wd"><div class="tool f">${srch('fq','이름 찾기')}${ui.fb==='c'?'':seg('fv',[['k','캐릭터'],['y','연도']])}${seg('fb',[['','전체'],['m','마블'],['d','DC'],['c','커스텀']]).replace('seg','seg br')}${opt('fo','보기',[['','모두'],['1','있는 것'],['0','없는 것']])}${ui.fb==='c'?'<button class="btn" data-addc>추가</button>':''}</div>${ui.fv==='y'&&ui.fb!=='c'?yrs('fy',YF):''}<div class="grid" id="g"></div><div id="more"></div></div>`}
+function vSet(){cur=sList();mk=sCard;const bn={m:'마블',d:'DC'}[ui.sb],pool=bn?S.filter(s=>s.b===ui.sb):S,n=pool.filter(s=>st.s[s.id]).length;
+ return `<div class="wd"><h1>${n?`${bn||''} 세트 ${nf(n)}개 있어요`:'어떤 세트가 있나요?'}</h1><p class="lead">${n?`전체 ${nf(pool.length)}개`:'세트를 고르면 안에 든 피규어도 같이 체크돼요'}</p></div>${n?`<div class="shelf no">${gauge(n,pool.length,{m:'var(--red)',d:'#3b82d0'}[ui.sb]||'var(--yel)')}</div>`:''}<div class="wd"><div class="tool">${srch('sq','세트 이름이나 품번 찾기')}${seg('sb',[['','전체'],['m','마블'],['d','DC']])}${opt('so','보기',[['','모두'],['1','있는 것'],['0','없는 것']])}</div>${yrs('sy',YS)}<div class="grid sets" id="g"></div><div id="more"></div></div>`}
 function vBuy(){
  const seen=st.w.filter(w=>w.b>0),t=ui.bt;let h='';
  if(t==='w'){
