@@ -1,0 +1,8 @@
+{
+  "name": "bricklab-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "BRICK LAB 로그인과 저장 서버",
+  "scripts": { "deploy": "wrangler deploy", "dev": "wrangler dev" },
+  "devDependencies": { "wrangler": "^4.0.0" }
+}
