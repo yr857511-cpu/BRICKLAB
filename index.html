@@ -477,7 +477,7 @@ const YF=[...new Set(F.map(f=>f.y))].sort((a,b)=>b-a),YS=[...new Set(S.map(s=>s.
 const yrs=(k,l)=>`<div class="yrs">${[['','모든 연도'],...l.map(y=>[y,y])].map(([v,n])=>`<button data-seg="${k}" data-v="${v}" aria-pressed="${String(ui[k])===String(v)}">${n}</button>`).join('')}</div>`;
 const near=f=>Array.isArray(f.alt)&&f.alt[0]==='~'&&!st.ph?.[f.id];
 /* 공식 세트 사진에서 그 피규어만 보이게 */
-const cut=(a,s)=>{const[,id,x,y,z,full]=a,p=id.toLowerCase()+'.jpg';return `<img loading="lazy" decoding="async" alt="" src="${IM}${full||s?'sets/'+p:'thumbs/sets/'+p+'/1000x800.jpg'}" style="width:${100/z}%;left:${-x/z*100}%;top:${-y/z*100}%">`};
+const cut=(a,s)=>{const[,id,x,y,z,full]=a,p=id.toLowerCase()+'.jpg',st=`style="width:${100/z}%;left:${-x/z*100}%;top:${-y/z*100}%"`,im=u=>`<img decoding="async" alt="" src="${IM}${u}" ${st}>`,th=im('thumbs/sets/'+p+'/1000x800.jpg');return full?im('sets/'+p):s?th+im('sets/'+p):th};
 const fPic=(f,cls='',s)=>{const a=f.alt;if(Array.isArray(a)&&a[0]==='='&&!st.ph?.[f.id])return `<span class="pic fg cr ${cls}" role="img" aria-label="${esc(f.k)}"><span class="sq">${cut(a,s)}</span></span>`;
 if(Array.isArray(a)&&a[0]!=='~'&&!st.ph?.[f.id])return `<span class="pic fg bf ${cls}" role="img" aria-label="${esc(f.k)}"><span class="sq${a[4]?' lo':''}">${[[a[0],a[4]?'s':'l'],[a[1],'t'],[a[2],'h'],[a[3],'r']].filter(x=>x[0]).map(([n,k])=>`<img class="${k}" loading="lazy" decoding="async" alt="" src="${EL(n)}">`).join('')}</span></span>`;
  return pic(fImg(f,s),'fg '+cls,'',f.k,f.alt&&!Array.isArray(a)&&a!==1?thumb('fig-'+f.id,s):'',st.ph?.[f.id]?1:f.br)};
