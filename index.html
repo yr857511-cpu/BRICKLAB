@@ -357,6 +357,8 @@ select{appearance:none;-webkit-appearance:none;border-radius:0;color:#000;paddin
 @media(max-width:1060px){.r.h+.gh{border-top:0}}
 .li .go{display:flex;align-items:center;gap:14px;flex:1;min-width:0;text-align:left;font-weight:700}.li .go>span:last-child{flex:1;min-width:0}.li .go>.pic{flex:none;width:58px}
 @media(max-width:720px){dialog,dialog.wide{max-height:min(94dvh,calc(100dvh - env(safe-area-inset-top,0px) - 12px))}}
+#sk{width:122px}
+@media(max-width:720px){#so{flex:1 1 60px}#sk{flex:1.3 1 86px;width:auto}#so~#ss{flex:2 1 124px}}
 </style>
 </head>
 <body>
@@ -456,7 +458,7 @@ const getF=id=>FM.get(id)||customs().find(c=>c.id===id);
 const wImg=(w,s)=>w.img||(w.slug?FS(w.id,s):sImg(w.id,s));
 
 /* 화면 상태 */
-const ui={t:'fig',fq:'',fb:'',fo:'',fv:'k',fy:'',sy:'',sq:'',sb:'',so:'',bt:'w',bs:'end',sv:'y',fs:'n',ss:'new',lim:90};
+const ui={t:'fig',fq:'',fb:'',fo:'',fv:'k',fy:'',sy:'',sq:'',sb:'',so:'',bt:'w',bs:'end',sv:'y',sk:'',fs:'n',ss:'new',lim:90};
 try{Object.assign(ui,JSON.parse(sessionStorage.getItem('bricklab_ui')||'{}'),{lim:90})}catch(e){}
 if(!/^[01]?$/.test(ui.so))ui.so='';
 const pic=(src,cls='',tag='',alt='',alt2='',br=0)=>`<span class="pic ${cls}${src?'':' none'}"><img loading="lazy" decoding="async"${alt2?` data-f="${esc(alt2)}"`:''} src="${esc(src)}" alt="${esc(alt)}"${br?` style="filter:brightness(${br})"`:''}>${tag?`<i class="tag" style="font-style:normal">${tag}</i>`:''}</span>`;
@@ -480,7 +482,15 @@ const flat=()=>ui.sv!=='r'&&ui.ss!=='new'&&ui.ss!=='old';
 const group=(l,y)=>{const m=new Map();l.forEach(f=>{const k=base(f);m.has(k)||m.set(k,{key:k,n:f.b==='c'?f.k:k.slice(2),y,l:[]});m.get(k).l.push(f)});return[...m.values()].filter(g=>{const h=g.l.filter(f=>st.f[f.id]).length;return!ui.fo||(ui.fo==='1'?h:h<g.l.length)}).sort((a,b)=>(fCmp[ui.fs]||fCmp.n)(a,b)||b.l.length-a.l.length||ko(a.n,b.n))};
 const byYear=(l,own,sub,yy,old)=>[...new Set(l.map(x=>x.y))].sort((a,b)=>old?a-b:b-a).filter(y=>!yy||y===+yy).flatMap(y=>{const a=l.filter(x=>x.y===y),r=sub(a,y);return r.length?[{head:yHead(y,a.filter(own).length,a.length)},...r]:[]});
 const fList=()=>{const l=fHit();return ui.fv==='y'&&ui.fb!=='c'?byYear(l,f=>st.f[f.id],group,ui.fy,ui.fs==='old'):group(l)};
-const sHit=()=>{const q=norm(ui.sq);return S.filter(s=>(!ui.sb||s.b===ui.sb)&&(!q||s.q.includes(q)))};
+/* 포장: b 종이상자, p 폴리백, z 잡지 부록, m 낱개, e 그 밖(투명 포장, 행사 한정) */
+const PK={b:'종이상자',p:'폴리백',z:'잡지 부록',m:'낱개',e:'그 밖'};
+const pk=s=>{const n=s.id.replace(/-\d+$/,'');
+ if(/^30\d{3}$/.test(n)||/^(5000022|5001623|5002125|5002126|5002145|5002943|5002946|5003084|5004081|5004930|6538220|71340|71342)$/.test(n))return'p';
+ if(/^(21|24|68)\d{4}$|^L\d+$/i.test(n))return'z';
+ if(/^(71017|71020|71026|71031|71039|71050)$/.test(n))return'm';
+ return /^(40343|40418|40453|40454|40525|5004929|85\d{4})$|^[A-Z]/i.test(n)?'e':'b'};
+S.forEach(s=>s.pk=pk(s));
+const sHit=()=>{const q=norm(ui.sq);return S.filter(s=>(!ui.sb||s.b===ui.sb)&&(!ui.sk||s.pk===ui.sk)&&(!q||s.q.includes(q)))};
 const endKey=s=>{const x=stat(s.id);return{soon:'0',sale:'1',next:'2',gone:'3','':'4'}[x.t]+(x.t==='soon'||x.t==='sale'?x.m:'')};
 const byEnd=l=>{const m=new Map();l.forEach(s=>{const k=endKey(s);m.has(k)||m.set(k,[]);m.get(k).push(s)});return[...m.keys()].sort().flatMap((k,i)=>{const a=m.get(k).sort(sCmp[ui.ss]),v=a.filter(s=>!ui.so||(ui.so==='1')===!!st.s[s.id]),x=stat(a[0].id);return v.length?[{head:yHead(x.g,a.filter(s=>st.s[s.id]).length,a.length,'e'+(x.t||'no'),i?'':tip(ENDTIP))},...v]:[]})};
 const ENDTIP='레고가 단종 날짜를 미리 알려 주지 않아서 해외 레고 사이트들이 예상한 달이에요. 2026년 12월 22일에 확인했어요';
@@ -525,8 +535,8 @@ function vFig(){
  const bn={m:'마블',d:'DC'}[ui.fb],pool=bn?F.filter(f=>f.b===ui.fb):F,own=pool.filter(f=>st.f[f.id]).length;let val=0;for(const id in st.f)if(st.p[id])val+=st.p[id].v*st.f[id];
  cur=fList();mk=gCard;
  return `${sky('fig',`<h1>${own?`${bn?bn+' ':''}${nf(own)}개 모았어요`:'어떤 피규어가 있나요?'}</h1><p class="lead">${own?`<span>전체 ${nf(pool.length)}개</span>`:`<span>피규어 아래 발판을 누르면 내 것이 돼요</span>`}${val?`<span style="display:flex;align-items:center">시세 합계 ${won(val)}${tip('시세를 아는 피규어만 더한 값이에요')}</span>`:''}</p>`)}${own?`<div class="shelf no">${gauge(own,pool.length,{m:'var(--red)',d:'#3b82d0'}[ui.fb]||'')}</div>`:''}<div class="wd"><div class="tool f">${srch('fq','이름 찾기')}${ui.fb==='c'?'':seg('fv',[['k','캐릭터'],['y','연도']])}${seg('fb',[['','전체'],['m','마블'],['d','DC'],['c','커스텀']]).replace('seg','seg br')}${opt('fo','보기',[['','모두'],['1','있는 것'],['0','없는 것']])}${opt('fs','순서',FS_)}${ui.fb==='c'?'<button class="btn" data-addc>추가</button>':''}</div>${ui.fv==='y'&&ui.fb!=='c'?yrs('fy',YF):''}<div class="grid" id="g"></div><div id="more"></div></div>`}
-function vSet(){cur=sList();mk=sCard;const bn={m:'마블',d:'DC'}[ui.sb],pool=bn?S.filter(s=>s.b===ui.sb):S,n=pool.filter(s=>st.s[s.id]).length;
- return `${sky('set',`<h1>${n?`${bn||''} 세트 ${nf(n)}개 있어요`:'어떤 세트가 있나요?'}</h1><p class="lead">${n?`전체 ${nf(pool.length)}개`:'세트를 고르면 안에 든 피규어도 같이 체크돼요'}</p>`)}${n?`<div class="shelf no">${gauge(n,pool.length,{m:'var(--red)',d:'#3b82d0'}[ui.sb]||'')}</div>`:''}<div class="wd"><div class="tool f">${srch('sq','이름, 품번 찾기')}${seg('sv',[['y','연도'],['r','단종']])}${seg('sb',[['','전체'],['m','마블'],['d','DC']]).replace('seg','seg br')}${opt('so','보기',[['','모두'],['1','있는 것'],['0','없는 것']])}${opt('ss','순서',SS_)}</div>${ui.sv==='r'?'':yrs('sy',YS)}<div class="grid sets" id="g"></div><div id="more"></div></div>`}
+function vSet(){cur=sList();mk=sCard;const bn=[{m:'마블',d:'DC'}[ui.sb],PK[ui.sk]].filter(Boolean).join(' '),pool=S.filter(s=>(!ui.sb||s.b===ui.sb)&&(!ui.sk||s.pk===ui.sk)),n=pool.filter(s=>st.s[s.id]).length;
+ return `${sky('set',`<h1>${n?`${bn} 세트 ${nf(n)}개 있어요`:'어떤 세트가 있나요?'}</h1><p class="lead">${n?`전체 ${nf(pool.length)}개`:'세트를 고르면 안에 든 피규어도 같이 체크돼요'}</p>`)}${n?`<div class="shelf no">${gauge(n,pool.length,{m:'var(--red)',d:'#3b82d0'}[ui.sb]||'')}</div>`:''}<div class="wd"><div class="tool f">${srch('sq','이름, 품번 찾기')}${seg('sv',[['y','연도'],['r','단종']])}${seg('sb',[['','전체'],['m','마블'],['d','DC']]).replace('seg','seg br')}${opt('so','보기',[['','모두'],['1','있는 것'],['0','없는 것']])}${opt('sk','포장',[['','모든 포장'],...Object.entries(PK)])}${opt('ss','순서',SS_)}</div>${ui.sv==='r'?'':yrs('sy',YS)}<div class="grid sets" id="g"></div><div id="more"></div></div>`}
 function vBuy(){
  const seen=st.w.filter(w=>w.b>0),t=ui.bt;let h='',top;
  if(t==='w'){
@@ -637,7 +647,7 @@ function oFig(id){const f=getF(id);if(!f)return dlg.close();pull([id]);const n=s
  ${TWN.has(f)?`<h3>거의 같은 피규어</h3><div>${TWN.get(f).map(([x,k])=>`<div class="li ${x.b}"><button class="go" data-fo="${esc(x.id)}">${fPic(x)}<span>${TWK[k]}<small>${x.y}년${inSet(x)?', '+no(inSet(x).id):''}</small></span></button>${chk(st.f[x.id],x.id,'fc',x.k,st.f[x.id])}</div>`).join('')}</div>`:''}${f.in.length?`<h3>들어 있는 세트</h3><div>${f.in.map(s=>`<div class="li ${s.b}"><button class="go" data-so="${esc(s.id)}">${sPic(s)}<span>${esc(s.k)}<small>${esc(no(s.id))}, ${s.y}년</small></span></button>${chk(st.s[s.id],s.id,'sc',s.k)}</div>`).join('')}</div>`:''}`,()=>oFig(id))}
 const stLine=id=>{const x=stat(id);return x.l?`<p class="stl"><em class="stt ${x.t}">${x.l}</em></p>`:''};
 function oSet(id){const s=SM.get(id);if(!s)return;pull([id]);const h=st.s[id],w=st.w.some(x=>x.id===id),b=st.b.some(x=>x.id===id);
- open(`<h2>${esc(s.k)}</h2><p class="sub">${esc(no(id))}, ${s.y}년${s.np?`, 부품 ${nf(s.np)}개`:''}${D.N[id]?`, 정가 $${D.N[id][1]}`:''}</p>${stLine(id)}${sPic(s,'big',500)}
+ open(`<h2>${esc(s.k)}</h2><p class="sub">${esc(no(id))}, ${s.y}년${s.np?`, 부품 ${nf(s.np)}개`:''}, ${PK[s.pk]}${D.N[id]?`, 정가 $${D.N[id][1]}`:''}</p>${stLine(id)}${sPic(s,'big',500)}
  <div class="row"><button class="btn ${h?'':'pri'}" data-sc="${esc(id)}">${h?'없어요로 바꾸기':'있어요'}</button>${h||b?'':w?`<button class="btn" data-wo="${esc(id)}">살 것에 있음</button>`:`<button class="btn" data-want="${esc(id)}">살 것에 담기</button>`}</div>
  ${s.f.length?`<h3>피규어</h3><div>${s.f.map(x=>`<div class="li ${x.f.b}"><button class="pic" data-fo="${esc(x.f.id)}" style="padding:0" aria-label="${esc(x.f.k)}">${fPic(x.f)}</button><span>${esc(x.f.k)}${x.q>1?` ×${x.q}`:''}</span>${chk(st.f[x.f.id],x.f.id,'fc',x.f.k,st.f[x.f.id])}</div>`).join('')}</div>`:''}
  ${shops(id)}${priceBox(id,blS(id),'최근 6개월 동안 새것으로 실제 팔린 평균 값이에요. 직접 적으면 적은 값이 먼저 보여요')}`,()=>oSet(id))}
