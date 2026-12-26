@@ -360,6 +360,15 @@ select{appearance:none;-webkit-appearance:none;border-radius:0;color:#000;paddin
 @media(max-width:720px){dialog,dialog.wide{max-height:min(94dvh,calc(100dvh - env(safe-area-inset-top,0px) - 12px))}}
 #sk,#fk{width:122px}
 @media(max-width:720px){#so,#fo:not(:nth-last-child(2)){flex:1 1 60px}#sk,#fk{flex:1.3 1 86px;width:auto}#so~#ss,#fk~#fs{flex:2 1 124px}}
+/* 연도: PC에서는 밀지 않아도 모두 보이게 편다. 휴대폰은 손가락으로 민다 */
+@media(min-width:721px),(hover:hover) and (pointer:fine){.yrs{display:grid;grid-template-columns:repeat(auto-fit,minmax(46px,1fr));overflow:hidden}
+.yrs button{padding:0;text-align:center;box-shadow:0 var(--p) 0 #a9b4d6!important}.yrs button:first-child{grid-column:span 2}}
+/* 세트 카드: 살 것에 담기 */
+.card{position:relative}.wb{position:absolute;right:0;bottom:0;z-index:3;width:44px;height:44px;padding:0 6px 6px 0;display:grid;place-items:end}
+.wb i{width:30px;height:30px;display:grid;place-items:center;background:var(--cell);box-shadow:inset 0 0 0 var(--p) #000}
+.wb svg{width:18px;height:16px;fill:#000;stroke:none;shape-rendering:crispEdges}.card:has(.wb) .tx>span{padding-right:32px}.sets .tx>span,.vs .tx>span,.card:has(.wb) .tx>span{margin-top:6px}
+.hb[aria-pressed=true] svg{fill:#d5122f}.hb svg{width:18px;height:16px}
+.big1{flex:none;width:50px;height:50px;padding:0;display:grid;place-items:center}.big1 i{width:44px;height:44px;display:grid;place-items:center;background:var(--cell);box-shadow:inset 0 0 0 var(--p) #000}.big1 svg{width:27px;height:24px;shape-rendering:crispEdges;fill:#000}.big1[aria-pressed=true] i{background:#ffcf1a}.wb[aria-pressed=true] i{background:#ffcf1a}
 /* 살 것: 고르기 */
 .tool.two{margin-top:-4px;flex-wrap:nowrap}.tool.two .srch{flex:1 1 0;min-width:0}.tool.two select{width:122px;flex:none}
 .bx{width:34px;height:34px;justify-self:center;display:grid;place-items:center;background:#fff;box-shadow:inset 0 0 0 var(--p) #000}
@@ -460,7 +469,7 @@ const fresh=()=>({f:{},s:{},p:{},w:D.W.filter(w=>!w.slug),cw:D.W.filter(w=>w.slu
 let st;
 const valid=o=>o&&typeof o.f==='object'&&typeof o.s==='object'&&typeof o.p==='object'&&['w','cw','b','c'].every(k=>Array.isArray(o[k]));
 try{const o=JSON.parse(localStorage.getItem(KEY));st=valid(o)?o:fresh()}catch(e){st=fresh()}
-const move=()=>{MOVE.split(',').forEach(m=>{const[a,b]=m.split('=');[st.f,st.p,st.ph||{}].forEach(o=>{if(a in o){if(!(b in o))o[b]=o[a];else if(o===st.f)o[b]+=o[a];delete o[a]}})});if(!st.v3){st.v3=1;Object.keys(st.s).forEach(id=>{if(/^763(40|45|47|48|50|52|54|56)-1$/.test(id))have(SM.get(id),true)})}
+const move=()=>{MOVE.split(',').forEach(m=>{const[a,b]=m.split('=');[st.f,st.p,st.ph||{},st.h||{}].forEach(o=>{if(a in o){if(!(b in o))o[b]=o[a];else if(o===st.f)o[b]+=o[a];delete o[a]}})});if(!st.v3){st.v3=1;Object.keys(st.s).forEach(id=>{if(/^763(40|45|47|48|50|52|54|56)-1$/.test(id))have(SM.get(id),true)})}
  if(!st.v4){st.v4=1;S.forEach(s=>{if(st.s[s.id])s.f.forEach(({f})=>{if(/^[bg]\d/.test(f.id))st.f[f.id]=Math.max(st.f[f.id]||0,f.in.reduce((a,o)=>a+(st.s[o.id]?o.f.find(y=>y.f===f).q:0),0))})})}};
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){toast('저장 공간이 부족해요. 사진을 줄여 주세요')}};
 const save=()=>{keep();later()};
@@ -498,7 +507,11 @@ const sCmp={new:(a,b)=>b.y-a.y,old:(a,b)=>a.y-b.y,ab:(a,b)=>ko(a.k,b.k),fig:(a,b
 const flat=()=>ui.sv!=='r'&&ui.ss!=='new'&&ui.ss!=='old';
 const group=(l,y)=>{const m=new Map();l.forEach(f=>{const k=base(f);m.has(k)||m.set(k,{key:k,n:f.b==='c'?f.k:k.slice(2),y,l:[]});m.get(k).l.push(f)});return[...m.values()].filter(g=>{const h=g.l.filter(f=>st.f[f.id]).length;return!ui.fo||(ui.fo==='1'?h:h<g.l.length)}).sort((a,b)=>(fCmp[ui.fs]||fCmp.n)(a,b)||b.l.length-a.l.length||ko(a.n,b.n))};
 const byYear=(l,own,sub,yy,old)=>[...new Set(l.map(x=>x.y))].sort((a,b)=>old?a-b:b-a).filter(y=>!yy||y===+yy).flatMap(y=>{const a=l.filter(x=>x.y===y),r=sub(a,y);return r.length?[{head:yHead(y,a.filter(own).length,a.length)},...r]:[]});
-const fList=()=>{const l=fHit();return ui.fv==='y'&&ui.fb!=='c'?byYear(l,f=>st.f[f.id],group,ui.fy,ui.fs==='old'):group(l)};
+/* 관심: 하트를 누른 것 중 아직 없는 피규어. 묶지 않고 하나씩 보여 준다 */
+const liked=f=>st.h?.[f.id]&&!st.f[f.id],one=f=>({n:base(f).slice(2),l:[f]});
+const hSort=l=>l.filter(liked).sort((a,b)=>(fCmp[ui.fs]||fCmp.n)(one(a),one(b))||ko(a.k,b.k)||b.y-a.y);
+const isH=()=>ui.fo==='2'&&ui.fb!=='c';
+const fList=()=>{const l=fHit();if(isH())return ui.fv==='y'?byYear(l.filter(liked),()=>0,hSort,ui.fy,ui.fs==='old'):hSort(l);return ui.fv==='y'&&ui.fb!=='c'?byYear(l,f=>st.f[f.id],group,ui.fy,ui.fs==='old'):group(l)};
 /* 포장: b 종이상자, p 폴리백, z 잡지 부록, m 낱개, e 그 밖(투명 포장, 행사 한정) */
 const PK={b:'종이상자',p:'폴리백',z:'잡지 부록',m:'낱개',e:'그 밖'};
 const pk=s=>{const n=s.id.replace(/-\d+$/,'');
@@ -525,16 +538,21 @@ const TWN=new Map();D.T.forEach(([a,b,k])=>{const p=(x,y)=>{TWN.has(x)||TWN.set(
 const TWK={T:'옷 무늬가 달라요',L:'다리가 달라요',H:'얼굴이 달라요',N:'망토나 등 장비가 달라요',W:'머리나 장비가 달라요'};
 const TW=new Map();F.forEach(f=>{const k=f.k+f.y;TW.set(k,(TW.get(k)||0)+1)});
 const inSet=f=>TW.get(f.k+f.y)>1?f.in.find(s=>/^\d{4,5}-\d+$/.test(s.id)):0;
-const fCard=(f,ys)=>{const n=st.f[f.id]||0,sub=f.b==='c'?'':ys===undefined?'1종':f.y+'년'+(inSet(f)?', '+no(inSet(f).id):'');return `<div class="card ${f.b}"><button class="pic" data-fo="${esc(f.id)}" style="padding:0" aria-label="${esc(f.k)}">${fPic(f)}${near(f)?'<em class="stt">비슷한 사진</em>':''}</button>${chk(n,f.id,'fc',f.k,n)}<button class="tx" data-fo="${esc(f.id)}"><b>${esc(f.k)}</b><span>${esc(sub)}</span></button></div>`};
+const HRT='<svg viewBox="0 0 9 8" aria-hidden="true"><path d="M1 0h3v1h1V0h3v1h1v3H8v1H7v1H6v1H5v1H4V7H3V6H2V5H1V4H0V1h1z"/></svg>';
+const hBtn=(f,c='wb hb')=>{if(f.b==='c'||st.f[f.id])return'';const on=!!st.h?.[f.id];return `<button class="${c}" data-h="${esc(f.id)}" aria-pressed="${on}" aria-label="${esc(f.k)} ${on?'관심에서 빼기':'관심에 담기'}"><i>${HRT}</i></button>`};
+const fCard=(f,ys)=>{const n=st.f[f.id]||0,sub=f.b==='c'?'':ys===undefined?'1종':f.y+'년'+(inSet(f)?', '+no(inSet(f).id):'');return `<div class="card ${f.b}">${hBtn(f)}<button class="pic" data-fo="${esc(f.id)}" style="padding:0" aria-label="${esc(f.k)}">${fPic(f)}${near(f)?'<em class="stt">비슷한 사진</em>':''}</button>${chk(n,f.id,'fc',f.k,n)}<button class="tx" data-fo="${esc(f.id)}"><b>${esc(f.k)}</b><span>${esc(sub)}</span></button></div>`};
 const gCard=g=>{if(g.l.length===1&&(g.l[0].b==='c'||g.l[0].k===g.n))return fCard(g.l[0]);const h=g.l.filter(f=>st.f[f.id]),r=h.find(f=>fImg(f))||g.l.find(f=>typeof f.alt==='string'||!f.alt)||g.l.find(f=>fImg(f))||g.l[0],k=`data-go="${esc(g.key)}" data-y="${g.y||''}"`;return `<div class="card ${g.l[0].b}"><button class="pic" ${k} style="padding:0" aria-label="${esc(g.n)}">${fPic(r)}</button><button class="pl" ${k} tabindex="-1" aria-hidden="true"><span class="pb">${h.length?`<span class="fl" style="width:100%;clip-path:inset(0 ${100-(h.length===g.l.length?4:Math.min(3,Math.ceil(h.length/g.l.length*4)))*25}% 0 0)"><i style="width:100%"></i></span>`:''}</span></button><button class="tx" ${k}><b>${esc(g.n)}</b><span class="num">${h.length?`${g.l.length}종 중 ${h.length}개`:`${g.l.length}종`}</span></button></div>`};
 const yHead=(y,a,b,c,x='')=>`<h2 class="yr ${c||'c'+y%5}"><span>${y}</span><small class="num">${a?`${b}개 중 ${a}개`:`${b}개`}</small>${x}</h2>`;
-const sCard=s=>{return `<div class="card ${s.b}"><button class="pic" data-so="${esc(s.id)}" style="padding:0">${sPic(s)}${ui.sv==='r'||stat(s.id).t==='gone'?'':sTag(s.id)}</button>${chk(st.s[s.id],s.id,'sc',s.k)}<button class="tx" data-so="${esc(s.id)}"><b>${esc(s.k)}</b><span>${esc(flat()?s.y+'년':no(s.id))}${flat()&&ui.ss==='np'?(s.np?`, 부품 ${nf(s.np)}개`:''):s.f.length?flat()&&ui.ss==='near'&&!st.s[s.id]?`, ${s.f.length}종 중 ${s.f.filter(x=>st.f[x.f.id]).length}종`:`, 피규어 ${s.f.length}종`:''}</span></button></div>`};
+/* 세트 카드에서 바로 살 것에 담기 */
+const CART='<svg viewBox="0 0 11 10" aria-hidden="true"><path d="M0 0h2v1h1v1h8v1h-1v3H9v1H3V6H2V1H0zM3 8h2v2H3zM7 8h2v2H7z"/></svg>';
+const wBtn=s=>{if(st.s[s.id]||st.b.some(x=>x.id===s.id))return'';const on=st.w.some(x=>x.id===s.id);return `<button class="wb" data-wq="${esc(s.id)}" aria-pressed="${on}" aria-label="${esc(s.k)} ${on?'살 것에서 빼기':'살 것에 담기'}"><i>${CART}</i></button>`};
+const sCard=s=>{return `<div class="card ${s.b}">${wBtn(s)}<button class="pic" data-so="${esc(s.id)}" style="padding:0">${sPic(s)}${ui.sv==='r'||stat(s.id).t==='gone'?'':sTag(s.id)}</button>${chk(st.s[s.id],s.id,'sc',s.k)}<button class="tx" data-so="${esc(s.id)}"><b>${esc(s.k)}</b><span>${esc(flat()?s.y+'년':no(s.id))}${flat()&&ui.ss==='np'?(s.np?`, 부품 ${nf(s.np)}개`:''):s.f.length?flat()&&ui.ss==='near'&&!st.s[s.id]?`, ${s.f.length}종 중 ${s.f.filter(x=>st.f[x.f.id]).length}종`:`, 피규어 ${s.f.length}종`:''}</span></button></div>`};
 /* 이름은 두 줄까지. 띄어쓰기로 나눠서 넘치면 글자 단위로 나눈다 */
 const two=()=>{const l=[...document.querySelectorAll('.tx b:not(.ok),.r .nm b:not(.ok)')];const m=l.map(e=>e.scrollHeight>e.clientHeight+3);l.forEach((e,i)=>{e.classList.add('ok');if(m[i])e.classList.add('ba')})};
 let tq=0;new MutationObserver(()=>{if(!tq)tq=requestAnimationFrame(()=>{tq=0;two()})}).observe(document.body,{childList:true,subtree:true});
 let tw=innerWidth;addEventListener('resize',()=>{if(tw===innerWidth)return;tw=innerWidth;document.querySelectorAll('b.ok').forEach(e=>e.classList.remove('ok','ba'));two()});
 let cur=[],mk=gCard,qt;
-const fill=()=>{$('#g').innerHTML=cur.slice(0,ui.lim).map(x=>x.head||mk(x)).join('')||`<div class="empty" style="grid-column:1/-1">${ui.t==='fig'&&ui.fo==='1'&&!ui.fq?'아직 체크한 피규어가 없어요':'찾는 게 없어요'}<br><button class="btn" data-clear>전체 보기</button></div>`};
+const fill=()=>{$('#g').innerHTML=cur.slice(0,ui.lim).map(x=>x.head||mk(x)).join('')||`<div class="empty" style="grid-column:1/-1">${ui.t==='fig'&&ui.fo==='2'&&!ui.fq?'피규어의 하트를 누르면 여기에 모여요':ui.t==='fig'&&ui.fo==='1'&&!ui.fq?'아직 체크한 피규어가 없어요':'찾는 게 없어요'}<br><button class="btn" data-clear>전체 보기</button></div>`};
 const io=new IntersectionObserver(e=>{if(e[0].isIntersecting&&ui.lim<cur.length){const a=ui.lim;ui.lim+=90;$('#g').insertAdjacentHTML('beforeend',cur.slice(a,ui.lim).map(x=>x.head||mk(x)).join(''));io.unobserve($('#more'));io.observe($('#more'))}},{rootMargin:'900px'});
 
 const prices=w=>[['쿠팡',w.c],['네이버',w.v],['중고',w.u]].filter(x=>x[1]>0);
@@ -550,8 +568,8 @@ const CITY=(()=>{let s=7;const R=n=>(s=(s*16807)%2147483647)%n;const row=(max,mi
 const sky=(k,h)=>`<div class="sky ${k}">${CITY}<div class="wd">${h}</div></div>`;
 function vFig(){
  const bn={m:'마블',d:'DC'}[ui.fb],pool=F.filter(f=>(!bn||f.b===ui.fb)&&(!ui.fk||ui.fb==='c'||f.big===+ui.fk)),own=pool.filter(f=>st.f[f.id]).length;let val=0;for(const id in st.f)if(st.p[id])val+=st.p[id].v*st.f[id];
- cur=fList();mk=gCard;
- return `${sky('fig',`<h1>${own?`${bn?bn+' ':''}${nf(own)}개 모았어요`:'어떤 피규어가 있나요?'}</h1><p class="lead">${own?`<span>전체 ${nf(pool.length)}개</span>`:`<span>피규어 아래 발판을 누르면 내 것이 돼요</span>`}${val?`<span style="display:flex;align-items:center">시세 합계 ${won(val)}${tip('시세를 아는 피규어만 더한 값이에요')}</span>`:''}</p>`)}${own?`<div class="shelf no">${gauge(own,pool.length,{m:'var(--red)',d:'#3b82d0'}[ui.fb]||'')}</div>`:''}<div class="wd"><div class="tool f">${srch('fq','이름 찾기')}${ui.fb==='c'?'':seg('fv',[['k','캐릭터'],['y','연도']])}${seg('fb',[['','전체'],['m','마블'],['d','DC'],['c','커스텀']]).replace('seg','seg br')}${opt('fo','보기',[['','모두'],['1','있는 것'],['0','없는 것']])}${ui.fb==='c'?'':opt('fk','종류',[['','모든 종류'],['0','미니피규어'],['1','조립식']])}${opt('fs','순서',FS_)}${ui.fb==='c'?'<button class="btn" data-addc>추가</button>':''}</div>${ui.fv==='y'&&ui.fb!=='c'?yrs('fy',YF):''}<div class="grid" id="g"></div><div id="more"></div></div>`}
+ if(ui.fb==='c'&&ui.fo==='2')ui.fo='';cur=fList();mk=isH()?f=>fCard(f,1):gCard;
+ return `${sky('fig',`<h1>${own?`${bn?bn+' ':''}${nf(own)}개 모았어요`:'어떤 피규어가 있나요?'}</h1><p class="lead">${own?`<span>전체 ${nf(pool.length)}개</span>`:`<span>피규어 아래 발판을 누르면 내 것이 돼요</span>`}${val?`<span style="display:flex;align-items:center">시세 합계 ${won(val)}${tip('시세를 아는 피규어만 더한 값이에요')}</span>`:''}</p>`)}${own?`<div class="shelf no">${gauge(own,pool.length,{m:'var(--red)',d:'#3b82d0'}[ui.fb]||'')}</div>`:''}<div class="wd"><div class="tool f">${srch('fq','이름 찾기')}${ui.fb==='c'?'':seg('fv',[['k','캐릭터'],['y','연도']])}${seg('fb',[['','전체'],['m','마블'],['d','DC'],['c','커스텀']]).replace('seg','seg br')}${opt('fo','보기',[['','모두'],['1','있는 것'],['0','없는 것'],...(ui.fb==='c'?[]:[['2','관심']])])}${ui.fb==='c'?'':opt('fk','종류',[['','모든 종류'],['0','미니피규어'],['1','조립식']])}${opt('fs','순서',FS_)}${ui.fb==='c'?'<button class="btn" data-addc>추가</button>':''}</div>${ui.fv==='y'&&ui.fb!=='c'?yrs('fy',YF):''}<div class="grid" id="g"></div><div id="more"></div></div>`}
 function vSet(){cur=sList();mk=sCard;const bn=[{m:'마블',d:'DC'}[ui.sb],PK[ui.sk]].filter(Boolean).join(' '),pool=S.filter(s=>(!ui.sb||s.b===ui.sb)&&(!ui.sk||s.pk===ui.sk)),n=pool.filter(s=>st.s[s.id]).length;
  return `${sky('set',`<h1>${n?`${bn} 세트 ${nf(n)}개 있어요`:'어떤 세트가 있나요?'}</h1><p class="lead">${n?`전체 ${nf(pool.length)}개`:'세트를 고르면 안에 든 피규어도 같이 체크돼요'}</p>`)}${n?`<div class="shelf no">${gauge(n,pool.length,{m:'var(--red)',d:'#3b82d0'}[ui.sb]||'')}</div>`:''}<div class="wd"><div class="tool f">${srch('sq','이름, 품번 찾기')}${seg('sv',[['y','연도'],['r','단종']])}${seg('sb',[['','전체'],['m','마블'],['d','DC']]).replace('seg','seg br')}${opt('so','보기',[['','모두'],['1','있는 것'],['0','없는 것']])}${opt('sk','포장',[['','모든 포장'],...Object.entries(PK)])}${opt('ss','순서',SS_)}</div>${ui.sv==='r'?'':yrs('sy',YS)}<div class="grid sets" id="g"></div><div id="more"></div></div>`}
 function vBuy(){
@@ -611,7 +629,7 @@ const eq=(a,b)=>{if(a===b)return true;if(!a||!b||typeof a!=='object'||typeof b!=
 /* b=마지막으로 맞춘 내용, l=이 기기, s=서버. 양쪽에서 바뀐 것을 모두 살려요 */
 const mMap=(b={},l={},s={})=>{const o={...s};new Set([...Object.keys(b),...Object.keys(l)]).forEach(k=>{if(!eq(l[k],b[k])){if(k in l)o[k]=l[k];else delete o[k]}});return o};
 const mArr=(b=[],l=[],s=[])=>{if(eq(l,b))return s;if(eq(s,b))return l;const M=a=>new Map(a.map(x=>[x.id,x])),B=M(b),L=M(l),R=M(s);return[...l.filter(x=>!(B.has(x.id)&&!R.has(x.id)&&eq(x,B.get(x.id)))).map(x=>R.has(x.id)&&eq(x,B.get(x.id))?R.get(x.id):x),...s.filter(x=>!L.has(x.id)&&!B.has(x.id))]};
-const merge=(b,l,s)=>{const o={...s};for(const k in l)if(!(k in o)||!eq(l[k],b[k]))o[k]=l[k];['f','s','p','ph'].forEach(k=>{if(b[k]||l[k]||s[k])o[k]=mMap(b[k],l[k],s[k])});['w','cw','b','c'].forEach(k=>o[k]=mArr(b[k],l[k],s[k]));const got=new Set(o.b.map(x=>x.id));o.w=o.w.filter(x=>!got.has(x.id));o.cw=o.cw.filter(x=>!got.has(x.id));return o};
+const merge=(b,l,s)=>{const o={...s};for(const k in l)if(!(k in o)||!eq(l[k],b[k]))o[k]=l[k];['f','s','p','ph','h'].forEach(k=>{if(b[k]||l[k]||s[k])o[k]=mMap(b[k],l[k],s[k])});['w','cw','b','c'].forEach(k=>o[k]=mArr(b[k],l[k],s[k]));const got=new Set(o.b.map(x=>x.id));o.w=o.w.filter(x=>!got.has(x.id));o.cw=o.cw.filter(x=>!got.has(x.id));return o};
 const later=()=>{if(!acct)return;setSync('저장하고 있어요');clearTimeout(timer);timer=setTimeout(syncNow,1200)};
 const setSync=m=>{sync=m;const e=$('#syn');if(e)e.textContent=m;$('#set').textContent=acct?'설정':'로그인'};
 const refresh=()=>{if(ui.bt==='b')sel=null;const a=document.activeElement;if(dlg.contains(a)&&/INPUT/.test(a.tagName))return;const y=scrollY;render();scrollTo(0,y);again()};
@@ -671,7 +689,7 @@ const again=()=>{if(dlg.open&&re){going=2;re();going=0}};
 function oGroup(key,y){const l=fHit().filter(f=>base(f)===key&&(!y||f.y===+y));if(!l.length)return dlg.close();const h=l.filter(f=>st.f[f.id]).length;open(`<h2>${esc(key.slice(2))}</h2><p class="sub num">${y?y+'년, ':''}${l.length}종 중 ${h}종 있어요</p><div class="grid vs">${l.map(f=>fCard(f,!y)).join('')}</div>`,()=>oGroup(key,y),true)}
 function oFig(id){const f=getF(id);if(!f)return dlg.close();pull([id]);const n=st.f[id]||0;
  open(`<h2>${esc(f.k)}</h2><p class="sub">${f.y?f.y+'년':''}&nbsp;</p>${f.img&&f.slug?pic(FS(f.id,600),'big','',f.k):fPic(f,'big',500)}${near(f)||st.ph?.[f.id]?`${near(f)?'<p class="sub" style="margin-bottom:8px">비슷한 버전의 사진이에요</p>':''}<label class="btn" style="width:100%;margin-bottom:10px">${st.ph?.[f.id]?'사진 바꾸기':'내 사진 넣기'}<input type="file" accept="image/*" data-ph="${esc(id)}" hidden></label>`:''}
- <div class="row"><div class="step"><button data-n="-1" data-id="${esc(id)}" aria-label="하나 빼기">−</button><b class="num">${n}</b><button data-n="1" data-id="${esc(id)}" aria-label="하나 더하기">+</button></div><button class="btn ${n?'':'pri'}" data-fc="${esc(id)}">${n?'없어요로 바꾸기':'있어요'}</button></div>
+ <div class="row"><div class="step"><button data-n="-1" data-id="${esc(id)}" aria-label="하나 빼기">−</button><b class="num">${n}</b><button data-n="1" data-id="${esc(id)}" aria-label="하나 더하기">+</button></div><button class="btn ${n?'':'pri'}" data-fc="${esc(id)}">${n?'없어요로 바꾸기':'있어요'}</button>${hBtn(f,'hb big1')}</div>
  ${f.b==='c'?(f.slug?`<div class="row" style="margin-top:10px"><a class="btn" href="https://www.firestartoys.com/products/${esc(f.slug)}.html" target="_blank" rel="noopener noreferrer">판매 페이지 보기</a></div>`:'')+(f.own?`<div class="row" style="margin-top:10px"><button class="btn del" data-delc="${esc(id)}">지우기</button></div>`:''):priceBox(id,blF(f),'최근 6개월 동안 중고로 실제 팔린 평균 값이에요. 직접 적으면 적은 값이 먼저 보여요')}
  ${TWN.has(f)?`<h3>거의 같은 피규어</h3><div>${TWN.get(f).map(([x,k])=>`<div class="li ${x.b}"><button class="go" data-fo="${esc(x.id)}">${fPic(x)}<span>${TWK[k]}<small>${x.y}년${inSet(x)?', '+no(inSet(x).id):''}</small></span></button>${chk(st.f[x.id],x.id,'fc',x.k,st.f[x.id])}</div>`).join('')}</div>`:''}${f.in.length?`<h3>들어 있는 세트</h3><div>${f.in.map(s=>`<div class="li ${s.b}"><button class="go" data-so="${esc(s.id)}">${sPic(s)}<span>${esc(s.k)}<small>${esc(no(s.id))}, ${s.y}년</small></span></button>${chk(st.s[s.id],s.id,'sc',s.k)}</div>`).join('')}</div>`:''}`,()=>oFig(id))}
 const stLine=id=>{const x=stat(id),l=lTag(id);return x.l||l?`<p class="stl">${x.l?`<em class="stt ${x.t}">${x.l}</em>`:''}${l?l+tip(`${md(LDAY)} ${+LDAY.slice(8)}일에 레고 공식몰에서 본 상태예요. 지금은 다를 수 있으니 아래 공식몰 버튼으로 확인하세요`):''}</p>`:''};
@@ -705,6 +723,7 @@ const shrink=f=>new Promise((ok,no)=>{const i=new Image(),u=URL.createObjectURL(
 function oBackup(){open(`${acct?`<h2>설정</h2><h3 style="margin-top:12px">로그인</h3><p class="sub" style="margin-bottom:10px">${esc(acct.id)} 계정이에요. <span id="syn">${esc(sync)}</span></p><div class="row"><button class="btn" data-out>로그아웃</button></div>`
 :`<h2>로그인</h2><p class="sub">로그인하면 어느 기기에서든 똑같이 보여요</p><form id="lf"><div class="fd"><label class="w">이름<input class="in" id="e_id" autocomplete="username" autocapitalize="off"></label><label class="w">비밀번호<input class="in" id="e_pw" type="password" autocomplete="current-password"></label></div><p class="sub" id="lm" style="margin:12px 0 0" aria-live="polite"></p><div class="row" style="margin-top:12px"><button class="btn pri">로그인</button></div></form>`}
 <h3>백업</h3><p class="sub" style="margin-bottom:10px">지금까지 체크한 내용을 파일로 남겨요</p><div class="row"><button class="btn" data-exp>파일로 저장</button><button class="btn" data-imp>불러오기</button></div>`,()=>oBackup())}
+const wNew=s=>({id:s.id,n:s.k,f:'',p:D.N[s.id]?.[2]||null,c:null,v:null,u:null,b:null});
 const buy=(w,cu)=>{const L=cu?st.cw:st.w;L.splice(L.indexOf(w),1);st.b.unshift({...w,cu:cu?1:0,dt:w.dt||''});if(cu)addF(w.id,1);else{const s=SM.get(w.id);if(s&&!st.s[s.id]){have(s,true);st.b[0].h=1}}};
 
 /* 누르기 */
@@ -730,7 +749,9 @@ document.addEventListener('click',e=>{
  else if(d.fc){const f=getF(d.fc),on=!st.f[d.fc],y=scrollY;act(`${f.k} ${on?'체크했어요':'체크를 풀었어요'}`,()=>on?st.f[d.fc]=1:delete st.f[d.fc]);scrollTo(0,y);again()}
  else if(d.n){const n=(st.f[d.id]||0)+ +d.n;if(n<0)return;addF(d.id,+d.n);save();render();again()}
  else if(d.sc){const s=SM.get(d.sc),on=!st.s[s.id],y=scrollY;act(s.f.length?on?`세트와 피규어 ${s.f.length}종을 체크했어요`:'세트와 피규어 체크를 풀었어요':on?'세트를 체크했어요':'세트 체크를 풀었어요',()=>have(s,on));scrollTo(0,y);again()}
- else if(d.want){const s=SM.get(d.want);act('살 것에 담았어요',()=>st.w.push({id:s.id,n:s.k,f:'',p:D.N[s.id]?.[2]||null,c:null,v:null,u:null,b:null}));oWish(s.id)}
+ else if(d.want){const s=SM.get(d.want);act('살 것에 담았어요',()=>st.w.push(wNew(s)));oWish(s.id)}
+ else if(d.h){const on=!st.h?.[d.h],y=scrollY;act(on?'관심에 담았어요':'관심에서 뺐어요',()=>{st.h??={};if(on)st.h[d.h]=1;else delete st.h[d.h]});scrollTo(0,y);again()}
+ else if(d.wq){const s=SM.get(d.wq),w=st.w.find(x=>x.id===s.id),y=scrollY;if(w&&(w.c||w.v||w.u||w.b||w.img))return oWish(s.id);act(w?'살 것에서 뺐어요':'살 것에 담았어요',()=>w?st.w.splice(st.w.indexOf(w),1):st.w.push(wNew(s)));scrollTo(0,y)}
  else if('add'in d)oAdd(d.add);else if('addc'in d)oAdd('o');
  else if(d.rm){dlg.close();act('목록에서 뺐어요',()=>{st.w=st.w.filter(x=>x.id!==d.rm);st.cw=st.cw.filter(x=>x.id!==d.rm)})}
  else if(d.delc){dlg.close();act('지웠어요',()=>{st.c=st.c.filter(x=>x.id!==d.delc);delete st.f[d.delc]})}
