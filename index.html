@@ -723,6 +723,8 @@ const shrink=f=>new Promise((ok,no)=>{const i=new Image(),u=URL.createObjectURL(
 function oBackup(){open(`${acct?`<h2>설정</h2><h3 style="margin-top:12px">로그인</h3><p class="sub" style="margin-bottom:10px">${esc(acct.id)} 계정이에요. <span id="syn">${esc(sync)}</span></p><div class="row"><button class="btn" data-out>로그아웃</button></div>`
 :`<h2>로그인</h2><p class="sub">로그인하면 어느 기기에서든 똑같이 보여요</p><form id="lf"><div class="fd"><label class="w">이름<input class="in" id="e_id" autocomplete="username" autocapitalize="off"></label><label class="w">비밀번호<input class="in" id="e_pw" type="password" autocomplete="current-password"></label></div><p class="sub" id="lm" style="margin:12px 0 0" aria-live="polite"></p><div class="row" style="margin-top:12px"><button class="btn pri">로그인</button></div></form>`}
 <h3>백업</h3><p class="sub" style="margin-bottom:10px">지금까지 체크한 내용을 파일로 남겨요</p><div class="row"><button class="btn" data-exp>파일로 저장</button><button class="btn" data-imp>불러오기</button></div>`,()=>oBackup())}
+/* 장바구니를 눌러 뺀 세트. 다시 담으면 적어 둔 가격이 돌아온다 */
+const OUT='bricklab_out';
 const wNew=s=>({id:s.id,n:s.k,f:'',p:D.N[s.id]?.[2]||null,c:null,v:null,u:null,b:null});
 const buy=(w,cu)=>{const L=cu?st.cw:st.w;L.splice(L.indexOf(w),1);st.b.unshift({...w,cu:cu?1:0,dt:w.dt||''});if(cu)addF(w.id,1);else{const s=SM.get(w.id);if(s&&!st.s[s.id]){have(s,true);st.b[0].h=1}}};
 
@@ -751,7 +753,7 @@ document.addEventListener('click',e=>{
  else if(d.sc){const s=SM.get(d.sc),on=!st.s[s.id],y=scrollY;act(s.f.length?on?`세트와 피규어 ${s.f.length}종을 체크했어요`:'세트와 피규어 체크를 풀었어요':on?'세트를 체크했어요':'세트 체크를 풀었어요',()=>have(s,on));scrollTo(0,y);again()}
  else if(d.want){const s=SM.get(d.want);act('살 것에 담았어요',()=>st.w.push(wNew(s)));oWish(s.id)}
  else if(d.h){const on=!st.h?.[d.h],y=scrollY;act(on?'관심에 담았어요':'관심에서 뺐어요',()=>{st.h??={};if(on)st.h[d.h]=1;else delete st.h[d.h]});scrollTo(0,y);again()}
- else if(d.wq){const s=SM.get(d.wq),w=st.w.find(x=>x.id===s.id),y=scrollY;if(w&&(w.c||w.v||w.u||w.b||w.img))return oWish(s.id);act(w?'살 것에서 뺐어요':'살 것에 담았어요',()=>w?st.w.splice(st.w.indexOf(w),1):st.w.push(wNew(s)));scrollTo(0,y)}
+ else if(d.wq){const s=SM.get(d.wq),w=st.w.find(x=>x.id===s.id),y=scrollY;act(w?'살 것에서 뺐어요':'살 것에 담았어요',()=>{const old=rd(OUT)||{};if(w){old[s.id]=w;wr(OUT,old);st.w.splice(st.w.indexOf(w),1)}else{st.w.push(old[s.id]||wNew(s));delete old[s.id];wr(OUT,old)}});scrollTo(0,y)}
  else if('add'in d)oAdd(d.add);else if('addc'in d)oAdd('o');
  else if(d.rm){dlg.close();act('목록에서 뺐어요',()=>{st.w=st.w.filter(x=>x.id!==d.rm);st.cw=st.cw.filter(x=>x.id!==d.rm)})}
  else if(d.delc){dlg.close();act('지웠어요',()=>{st.c=st.c.filter(x=>x.id!==d.delc);delete st.f[d.delc]})}
