@@ -1,5 +1,5 @@
 // BRICK LAB 서버 (Cloudflare Workers + D1)
-// 하는 일: 로그인, 체크한 내용 저장, (선택) 브릭링크 공식 API 시세
+// 하는 일: 로그인, 체크한 내용 저장, 커스텀 가게 상품 링크 읽기, (선택) 브릭링크 공식 API 시세
 // 필요한 연결: D1 데이터베이스를 변수 이름 DB 로 연결
 // 선택: BL_CONSUMER_KEY, BL_CONSUMER_SECRET, BL_TOKEN, BL_TOKEN_SECRET (브릭링크 판매자 계정의 API 키)
 const SITE = 'https://yr857511-cpu.github.io';
@@ -90,6 +90,54 @@ async function prices(list, env, ctx) {
   return out;
 }
 
+// ---------- 커스텀 가게 상품 링크 ----------
+// 붙여 넣은 상품 한 개의 이름, 사진, 가격만 읽어요. 두 가게의 상품 페이지만 열 수 있어요
+const SHOPS = { 'firestartoys.com': 'GBP', 'tracyminifigs.com': 'HKD' };
+const SIGN = { '£': 'GBP', 'HK$': 'HKD', 'US$': 'USD', '€': 'EUR' };
+function shopUrl(t) {
+  let u; try { u = new URL(t); } catch { throw new Err('상품 링크를 다시 확인해 주세요', 400); }
+  const h = u.hostname.replace(/^www\./, '');
+  if (u.protocol !== 'https:' || u.port || !Object.hasOwn(SHOPS, h) || !/^\/(?:[\w-]+\/)?products\/[^/]+/.test(u.pathname)) throw new Err('Firestar와 Tracy의 상품 링크만 읽을 수 있어요', 400);
+  const o = new URL('https://www.' + h + u.pathname);
+  if (h === 'tracyminifigs.com') o.searchParams.set('locale', 'en');
+  return o;
+}
+const ent = t => t.replace(/&#x([\da-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16))).replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n))
+  .replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&pound;/g, '£').replace(/&euro;/g, '€').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&');
+function readShop(html, cur) {
+  const meta = {};
+  for (const [tag] of html.matchAll(/<meta\b[^>]*>/gi)) {
+    const k = /(?:property|name|itemprop)\s*=\s*["']([^"']+)/i.exec(tag)?.[1]?.toLowerCase(), v = /content\s*=\s*(?:"([^"]*)"|'([^']*)')/i.exec(tag);
+    if (k && v && !(k in meta)) meta[k] = ent(v[1] ?? v[2]).trim();
+  }
+  const num = v => { const n = parseFloat(String(v ?? '').replace(/,/g, '')); return n > 0 && n < 1e6 ? n : 0; };
+  let price = num(meta['product:price:amount'] || meta['og:price:amount']), c = meta['product:price:currency'] || meta['og:price:currency'] || cur;
+  if (!price) {
+    // 화면에 적힌 가격: 상품 이름(h1) 뒤에 처음 나오는 0보다 큰 값
+    const at = html.search(/<h1\b/i), body = ent(html.slice(at < 0 ? 0 : at).replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ');
+    for (const m of body.matchAll(/(HK\$|US\$|£|€)\s?([\d,]+(?:\.\d+)?)/g)) if ((price = num(m[2]))) { c = SIGN[m[1]]; break; }
+  }
+  const h1 = /<h1\b[^>]*>([\s\S]*?)<\/h1>/i.exec(html)?.[1], name = (h1 && ent(h1.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim()) || meta['og:title'] || '';
+  const img = (meta['og:image:secure_url'] || meta['og:image'] || '').replace(/^http:/, 'https:').replace(/^\/\//, 'https://');
+  return { name: name.slice(0, 160), price: price || null, cur: c, img: /^https:\/\/[^\s"'<>]+$/.test(img) ? img.slice(0, 500) : '' };
+}
+async function shop(link, ctx) {
+  let u = shopUrl(link); const cache = caches.default, ck = new Request('https://bricklab.cache/shop/' + encodeURIComponent(u.href)), hit = await cache.match(ck);
+  if (hit) return hit.json();
+  let r;
+  for (let i = 0; i < 4; i++) {   // 다른 사이트로 넘어가지 않게 옮겨 갈 때마다 다시 확인
+    r = await fetch(u, { redirect: 'manual', headers: { Accept: 'text/html', 'Accept-Language': 'en' }, signal: AbortSignal.timeout(12000) }).catch(() => null);
+    if (!r || r.status < 300 || r.status >= 400) break;
+    u = shopUrl(new URL(r.headers.get('Location') || '', u).href);
+  }
+  if (r?.status === 404) throw new Err('가게에 없는 상품이에요', 404);
+  if (!r?.ok) throw new Err('가게에서 읽지 못했어요', 502);
+  const o = readShop((await r.text()).slice(0, 2_000_000), SHOPS[u.hostname.replace(/^www\./, '')]);
+  if (!o.name) throw new Err('가게에서 읽지 못했어요', 502);
+  ctx.waitUntil(cache.put(ck, new Response(JSON.stringify(o), { headers: { 'Cache-Control': 'max-age=3600' } })));
+  return o;
+}
+
 export default {
   async fetch(req, env, ctx) {
     const cors = { 'Access-Control-Allow-Origin': SITE, 'Access-Control-Allow-Headers': 'Authorization, Content-Type', 'Access-Control-Allow-Methods': 'GET, POST, PUT', 'Access-Control-Max-Age': '86400' };
@@ -122,6 +170,7 @@ export default {
         if (!r.meta.changes) throw new Err('다른 기기에서 먼저 바뀌었어요', 409);
         return send({ rev: b.rev + 1 });
       }
+      if (at === 'GET /shop') return send(await shop(u.searchParams.get('url') || '', ctx));
       if (at === 'GET /price') { if (!price) throw new Err('브릭링크 키가 아직 없어요', 400); return send(await prices(u.searchParams.get('ids'), env, ctx)); }
       throw new Err('없는 주소예요', 404);
     } catch (e) {
