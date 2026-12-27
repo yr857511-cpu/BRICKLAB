@@ -374,7 +374,7 @@ select{appearance:none;-webkit-appearance:none;border-radius:0;color:#000;paddin
 .r.cu{grid-template-columns:34px 72px minmax(0,1fr) 90px 78px}
 @media(max-width:720px){.sb{margin-inline:-7px}}
 /* 살 것 표의 이름 줄: 진하게, 스크롤해도 위에 남는다 */
-@media(min-width:1181px){.tb>.r:not(.cu):not(.bo){grid-template-columns:34px 72px minmax(0,1fr) repeat(5,76px) 54px 150px}.tb.si>.r:not(.cu):not(.bo){grid-template-columns:34px 72px minmax(0,1fr) repeat(5,74px) 48px 84px 150px}
+@media(min-width:1181px){.tb>.r:not(.cu):not(.bo){grid-template-columns:34px 72px minmax(0,1fr) repeat(5,76px) 54px 160px}.tb.si>.r:not(.cu):not(.bo){grid-template-columns:34px 72px minmax(0,1fr) repeat(5,74px) 48px 84px 160px}
 .tb>.r.h{position:sticky;top:63px;z-index:5;height:46px;background:#141830;color:#fff}.tb>.r.h .n,.tb>.r.h>span{color:#fff;font-weight:700!important}.r.h .tip,.r.h .tip::before{color:#fff!important;border-color:#fff!important;opacity:1}}
 .gh .gs{margin-left:auto;font-weight:700;white-space:nowrap}.lead .miss{color:var(--gold)}.add{color:#1f4fa8;font-weight:700;text-decoration:underline;text-underline-offset:3px;min-height:44px;white-space:nowrap;font-size:15px;padding:0}.mob[hidden]{display:none!important}
 .lk{margin-bottom:14px}.lk .in{flex:1;min-width:0}
@@ -394,6 +394,9 @@ select{appearance:none;-webkit-appearance:none;border-radius:0;color:#000;paddin
 .btn.del{background:var(--cell);color:#b3122a;box-shadow:var(--box),inset 0 calc(-1*var(--p)) 0 #a9b4d6}.btn.del:active{transform:translateY(var(--p));box-shadow:var(--box);padding-bottom:0}
 input[type=file]::file-selector-button{border:0;background:#fff;color:#000;font:inherit;font-weight:700;height:30px;padding:0 10px;margin-right:10px}
 @media(max-width:1180px){.r:not(.cu):not(.bo){grid-template-columns:34px 72px minmax(0,1fr) 110px 150px}.r.bo{grid-template-columns:72px minmax(0,1fr) 100px 74px}}
+/* 가격 칸 사이 세로선: 빈칸이 많아도 어느 가게 값인지 바로 보인다 */
+@media(min-width:1181px){.tb>.r:not(.cu):not(.bo)>.n{align-self:stretch;margin-block:-10px;display:flex;align-items:center;justify-content:flex-end;border-left:2px solid #b3bddb}.tb>.r.h>.n{margin-block:0!important;border-color:#3a4166!important}
+.tb>.r:not(.cu):not(.bo)>.n:not(:has(~.n)){border-right:2px solid #b3bddb;margin-right:-10px;padding-right:10px}.tb>.r:not(.cu):not(.bo)>.ra{padding-left:10px}}
 /* 휴대폰: 가격 아래에 버튼 두 개를 나란히 */
 @media(max-width:720px){#bl .r:not(.bo){grid-template-columns:30px 46px minmax(0,1fr) 122px;row-gap:7px}#bl .r:not(.bo)>*{grid-row:1/3}#bl .r:not(.bo)>.mob,#bl .r.cu>.n{grid-area:1/4;align-self:end}#bl .r:not(.bo)>.ra{grid-area:2/4;align-self:start}#bl .r:not(.bo)>.bx{grid-area:2/4;align-self:start;justify-self:end}
 .r.bo{grid-template-columns:46px minmax(0,1fr) 70px 58px}.tool.one .btn,.tool.two .btn{width:62px}}
