@@ -434,6 +434,7 @@ input[type=file]::file-selector-button{border:0;background:#fff;color:#000;font:
 .pf>span:nth-last-child(2){padding-bottom:5px!important;font-size:13px;line-height:1.3;padding:5px 4px 0;text-align:center;overflow-wrap:anywhere}
 .pf>b{position:absolute;right:0;top:0;width:26px;height:26px;display:none;place-items:center;background:var(--gold);border:solid #000;border-width:0 0 var(--p) var(--p);z-index:1}.pf>b svg{width:15px;height:13px;fill:#000;stroke:none;shape-rendering:crispEdges}
 .pf[aria-pressed=true]{background:var(--gold)}.pf[aria-pressed=true]>b{display:grid}
+.pf{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}.pf .pic{pointer-events:none}
 .nm i{font-style:normal}
 .nm b i{font-weight:400;font-size:14px;color:var(--sub);margin-left:4px}.nm .ko{display:none}.nm u{text-decoration:none}
 .nm .kl{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 12px;overflow:visible}.nm .kl>span{display:block;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kl .kd{margin-right:2px}
@@ -643,7 +644,7 @@ const sp=n=>`<i class="sp s${['쿠팡','네이버','크림','중고','일마존'
 // 정가와 견준 %: 싸면 빼기, 비싸면 더하기
 const df=(v,p)=>v&&p?Math.round((v/p-1)*100):0,off=w=>df(low(w)?.[1],w.p),pc=o=>o?`<span class="off${o>0?' up':''}" style="white-space:nowrap">${o>0?'+':'-'}${Math.abs(o)}%</span>`:'';
 // 세트에서 원하는 피규어: 고른 것이 있으면 그것, 없으면 엑셀에 적었던 것
-const want=w=>w.pk||(w.f&&D.WP[w.id])||[];
+const want=w=>{if(w.pk)return w.pk;const f=SM.get(w.id)?.f;return w.f&&(D.WP[w.id]||(f?.length===1&&[f[0].f.id]))||[]};
 // 내 피규어와 견주기: 2 캐릭터가 처음, 1 다른 버전은 있음, 0 이미 있음
 const mine=()=>new Set(F.filter(f=>st.f[f.id]).map(base)),kind=(f,H)=>st.f[f.id]?0:H.has(base(f))?1:2,KN=['있어요','다른 버전','처음'];
 const rank=(w,H)=>{const s=SM.get(w.id),k=want(w),l=!s?[]:k.length?s.f.filter(x=>k.includes(x.f.id)):w.f&&!w.pk&&s.f.length>1?[]:s.f,by=n=>{const m=new Map();l.filter(x=>kind(x.f,H)===n).forEach(x=>{const k=x.f.k,o=m.get(k)||{k:x.f.k,q:0};o.q+=x.q;m.set(k,o)});return[...m.values()].map(o=>o.k+(o.q>1?' x'+o.q:''))},a=by(2),b=by(1);return{a,b,c:by(0),g:!l.length?0:a.length?3:b.length?2:1}};
@@ -808,7 +809,7 @@ function oWish(id){const cu=st.cw.some(x=>x.id===id),L=cu?st.cw:st.w,i=L.findInd
  <form id="ef" data-id="${esc(id)}"><div class="fd">${fld('pr','순위',i+1,'w')}${cu?fld('g','가격',w.g)+curSel(w.cur):fld('p','정가',cm(w.p))}${cu?'':fld('c','쿠팡',cm(w.c))+fld('v','네이버',cm(w.v))+fld('k','크림'+tip('수수료와 배송비까지 더해서 적어요'),cm(w.k))+fld('u','중고',cm(w.u))+fld('j','일마존'+tip('배송비와 세금까지 더해서 원으로 적어요'),cm(w.j))}</div>
  <div class="row"><button type="button" class="btn" data-got="${esc(id)}">샀어요</button><button type="button" class="btn pri" data-close>저장</button></div></form>
  ${cu?shopB(w,1):shops(id)+priceBox(id,blS(id),'최근 6개월 동안 새것으로 실제 팔린 평균 값이에요. 직접 적으면 적은 값이 먼저 보여요')}
- <div class="row">${s&&s.f.length?`<button class="btn" data-so="${esc(id)}">세트 보기</button>`:''}<button class="btn del" data-rm="${esc(id)}">목록에서 빼기</button></div><!--|-->${!cu&&s&&s.f.length===1?(x=>{const n=kind(x.f,mine());return `<h3>들어 있는 피규어</h3><div class="pfs"><button class="pf" data-fo="${esc(x.f.id)}">${fPic(x.f)}<span>${esc(x.f.k)}${x.q>1?' x'+x.q:''}</span><em class="kd k${n}">${KN[n]}</em></button></div>`})(s.f[0]):''}${!cu&&s&&s.f.length>1?`<h3>원하는 피규어${tip('처음은 이 캐릭터가 하나도 없다는 뜻이에요. 살 것을 피규어순으로 보면, 고른 피규어 중에 처음이 많은 세트가 위로 와요')}</h3><div class="pfs" data-w="${esc(id)}">${(H=>s.f.map(x=>{const n=kind(x.f,H),on=want(w).includes(x.f.id);return `<button class="pf" data-pf="${esc(x.f.id)}" aria-pressed="${on}">${fPic(x.f)}<b>${CK}</b><span>${esc(x.f.k)}${x.q>1?' x'+x.q:''}</span><em class="kd k${n}">${KN[n]}</em></button>`}).join(''))(mine())}</div>`:''}`,null,false,()=>oWish(id),id)}
+ <div class="row">${s&&s.f.length?`<button class="btn" data-so="${esc(id)}">세트 보기</button>`:''}<button class="btn del" data-rm="${esc(id)}">목록에서 빼기</button></div><!--|-->${!cu&&s&&s.f.length?`<h3>원하는 피규어${tip('꾹 누르면 크게 볼 수 있어요. 처음은 이 캐릭터가 하나도 없다는 뜻이에요. 살 것을 피규어순으로 보면, 고른 피규어 중에 처음이 많은 세트가 위로 와요')}</h3><div class="pfs" data-w="${esc(id)}">${(H=>s.f.map(x=>{const n=kind(x.f,H),on=want(w).includes(x.f.id);return `<button class="pf" data-pf="${esc(x.f.id)}" aria-pressed="${on}">${fPic(x.f)}<b>${CK}</b><span>${esc(x.f.k)}${x.q>1?' x'+x.q:''}</span><em class="kd k${n}">${KN[n]}</em></button>`}).join(''))(mine())}</div>`:''}`,null,false,()=>oWish(id),id)}
 function oGot(id){const cu=st.cw.some(x=>x.id===id),w=(cu?st.cw:st.w).find(x=>x.id===id);if(!w)return;
  open(`<h2>${esc(w.n)}</h2><p class="sub">얼마에 샀나요?</p><form id="gf" data-id="${esc(id)}"><div class="fd">${fld('b',cu?`산 가격 (${CUR[w.cur]||'£'})`:'산 가격',cu?w.b||w.g:cm(w.b||low(w)?.[1]||w.p),'w')}</div><div class="row" style="margin-top:14px"><button class="btn pri">산 것으로 옮기기</button></div></form>`)}
 let ph='',lnk=null;
@@ -866,6 +867,14 @@ const OUT='bricklab_out';
 const wNew=s=>({id:s.id,n:s.k,f:'',p:KP(s.id),c:null,v:null,u:null,b:null});
 const buy=(w,cu)=>{const L=cu?st.cw:st.w;L.splice(L.indexOf(w),1);st.b.unshift({...w,cu:cu?1:0,dt:w.dt||''});if(cu)addF(w.id,1);else{const s=SM.get(w.id);if(s&&!st.s[s.id]){have(s,true);st.b[0].h=1}}};
 
+/* 꾹 누르기: 원하는 피규어를 0.45초 누르면 피규어 창이 열린다. 손을 뗄 때 생기는 누르기는 버린다 */
+let hold=0,held=false,hx=0,hy=0;const unhold=()=>{clearTimeout(hold);hold=0};
+document.addEventListener('pointerdown',e=>{unhold();held=false;const b=e.target.closest?.('.pf');if(!b||e.button)return;hx=e.clientX;hy=e.clientY;hold=setTimeout(()=>{hold=0;held=true;oFig(b.dataset.pf)},450)});
+document.addEventListener('pointermove',e=>{if(hold&&Math.hypot(e.clientX-hx,e.clientY-hy)>10)unhold()});
+['pointerup','pointercancel','scroll'].forEach(k=>document.addEventListener(k,unhold,true));
+document.addEventListener('click',e=>{if(held){held=false;e.stopPropagation();e.preventDefault()}},true);
+document.addEventListener('contextmenu',e=>{if(e.target.closest?.('.pf'))e.preventDefault()});
+
 /* 누르기 */
 document.addEventListener('click',e=>{
  const b=e.target.closest('button,a');
@@ -900,7 +909,7 @@ document.addEventListener('click',e=>{
  else if(d.delc){dlg.close();act('지웠어요',()=>{st.c=st.c.filter(x=>x.id!==d.delc);delete st.f[d.delc]})}
  else if('mv'in d)act('산 것으로 옮기고 피규어도 체크했어요',()=>{st.asked=1;st.w.filter(w=>w.b>0).forEach(w=>buy(w,false))});
  else if('keep'in d){st.asked=1;save();render()}
- else if(d.pf){const w=st.w.find(x=>x.id===b.parentNode.dataset.w),y=scrollY;if(!w)return;const l=[...want(w)],i=l.indexOf(d.pf);i<0?l.push(d.pf):l.splice(i,1);w.pk=l;b.setAttribute('aria-pressed',i<0);save();render();scrollTo(0,y)}
+ else if(d.pf){const w=st.w.find(x=>x.id===b.closest('.pfs').dataset.w),y=scrollY;if(!w)return;const l=[...want(w)],i=l.indexOf(d.pf);i<0?l.push(d.pf):l.splice(i,1);w.pk=l;b.setAttribute('aria-pressed',i<0);save();render();scrollTo(0,y)}
  else if(d.nx){going=1;oWish(d.nx);going=0}
  else if('rc' in d)oRecap();else if(d.eb)oBuy(+d.eb);
  else if(d.db){const w=st.b[+d.db];dlg.close();act('산 기록을 지웠어요',()=>{st.b.splice(+d.db,1);if(w.cu)delete st.f[w.id]})}
