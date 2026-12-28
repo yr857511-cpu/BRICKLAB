@@ -395,6 +395,7 @@ dialog.rc{overflow:hidden}dialog.rc .sh{padding:0}.rcs{display:flex;overflow-x:a
 .rp.n1{grid-template-columns:1fr;width:min(70%,240px)}.rp.n2,.rp.n4{grid-template-columns:1fr 1fr;width:min(80%,280px)}.rp.one{width:min(76%,260px,calc(94dvh - 400px))}
 .rcn{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 24px calc(18px + env(safe-area-inset-bottom));border-top:var(--p) solid #000}.rcn .btn{width:84px;padding:0 0 3px}.rcn .btn:disabled{visibility:hidden}.rcn span{display:flex;gap:8px}.rcn i{width:9px;height:9px;background:#56608f}.rcn i.on{background:var(--gold)}
 @media(max-width:720px){.rcs>.sky{padding:22px 16px 26px;height:min(480px,calc(94dvh - 150px))}.rt h2{font-size:32px}.rcn{padding-inline:16px}}
+dialog:focus{outline:0}
 /* 창 맨 위 줄: 뒤로, 제목, 앞뒤 세트, 닫기 */
 .bar2{height:auto!important;min-height:58px;gap:14px;padding-block:6px}.bar2 h2{flex:1;min-width:0;margin:0!important;font:24px/1.25 G11,sans-serif!important;color:#fff;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .bar2 button{flex:none;color:var(--lt)}.bar2 button:hover{color:#fff}.nx{display:flex;flex:none}.nx button{width:40px;display:grid;place-items:center;padding:0}.nx svg{width:14px;height:22px;fill:currentColor;shape-rendering:crispEdges}.nx button:disabled{opacity:.25}
@@ -763,12 +764,12 @@ async function pull(ids,force){
 const mineIds=()=>[...Object.keys(st.f),...st.w.map(w=>w.id),...Object.keys(st.s)];
 
 /* 상세 창 */
-const dlg=$('#dlg');let re=null,bf=null,stack=[],going=0;
+const dlg=$('#dlg');dlg.tabIndex=-1;let re=null,bf=null,stack=[],going=0;
 /* 창에 넘기는 글의 첫 h2는 맨 위 줄 제목이 되고, <!--|-->로 나눈 덩어리는 넓은 화면에서 두 칸이 된다 */
 const lay=h=>{const p=h.split('<!--|-->');return p.length<2?h:`<div class="tw">${p.map((x,i)=>`<div class="t${i}">${x}</div>`).join('')}</div>`};
 const ARR=r=>`<svg viewBox="0 0 7 11" aria-hidden="true"${r?' style="transform:scaleX(-1)"':''}><path d="M5 0h2v3H5v2H3v1h2v2h2v3H5V9H3V7H1V4h2V2h2z"/></svg>`;
 let ord=[];const nav=id=>{const i=ui.t==='buy'&&!stack.length?ord.indexOf(id):-1;return i<0?'':`<span class="nx">${[[i-1,'앞 세트'],[i+1,'다음 세트']].map(([j,l],r)=>`<button data-nx="${esc(ord[j]||'')}" aria-label="${l}"${ord[j]?'':' disabled'}>${ARR(r)}</button>`).join('')}</span>`};
-const open=(h,ag,wide,bk,nv)=>{let tt='';h=lay(h.replace(/^\s*<h2>.*?<\/h2>/s,m=>(tt=m,'')));wide=wide||h.includes('class="tw"');const same=going===2;if(!same&&dlg.open)edit();if(dlg.open&&!going&&bf)stack.push([bf,dlg.scrollTop]);if(!dlg.open)stack=[];re=ag||null;bf=bk||re;const y=same?dlg.scrollTop:0;dlg.className=wide?'wide':'';dlg.innerHTML=`<div class="bar2">${stack.length?'<button data-bk>뒤로</button>':''}${tt}${nv?nav(nv):''}<button data-close>닫기</button></div><div class="sh">${h}</div>`;if(!dlg.open)dlg.showModal();dlg.scrollTop=y;if(!going)deeper()};
+const open=(h,ag,wide,bk,nv)=>{let tt='';h=lay(h.replace(/^\s*<h2>.*?<\/h2>/s,m=>(tt=m,'')));wide=wide||h.includes('class="tw"');const same=going===2;if(!same&&dlg.open)edit();if(dlg.open&&!going&&bf)stack.push([bf,dlg.scrollTop]);if(!dlg.open)stack=[];re=ag||null;bf=bk||re;const y=same?dlg.scrollTop:0;dlg.className=wide?'wide':'';dlg.innerHTML=`<div class="bar2">${stack.length?'<button data-bk>뒤로</button>':''}${tt}${nv?nav(nv):''}<button data-close>닫기</button></div><div class="sh">${h}</div>`;if(!dlg.open)dlg.showModal();if(!same)dlg.focus({preventScroll:true});dlg.scrollTop=y;if(!going)deeper()};
 /* 뒤로 밀기: 창과 탭을 브라우저 기록에 남긴다. d는 열린 창의 깊이, r은 처음 탭 */
 history.scrollRestoration='manual';
 let H={t:ui.t,d:0,r:1},root=ui.t;const pos={};
@@ -803,11 +804,11 @@ const cm=n=>n?nf(n):'';
 const edit=()=>{const f=$('#ef');if(!f)return;const id=f.dataset.id,cu=st.cw.some(x=>x.id===id),L=cu?st.cw:st.w,i=L.findIndex(x=>x.id===id);if(i<0)return;const to=Math.max(1,Math.min(L.length,Math.round(nv('pr')||i+1)))-1,v=cu?{g:nv('g'),cur:cv()}:{p:nv('p'),c:nv('c'),v:nv('v'),k:nv('k'),u:nv('u'),j:nv('j')},w=L[i];if(to===i&&Object.keys(v).every(k=>(w[k]||null)===v[k]))return;const y=scrollY;act('저장했어요',()=>{L.splice(i,1);L.splice(to,0,Object.assign({...w},v))});scrollTo(0,y)};
 const nv=k=>{const v=parseFloat(($('#e_'+k)?.value||'').replace(/[^\d.]/g,''));return v>0?v:null};
 function oWish(id){const cu=st.cw.some(x=>x.id===id),L=cu?st.cw:st.w,i=L.findIndex(x=>x.id===id),w=L[i];if(!w)return dlg.close();const s=SM.get(id);
- open(`<h2>${esc(w.n)}</h2><p class="sub">${esc([/^\d/.test(id)?no(id):'',s&&s.f.length>1?'':figTx(w)].filter(Boolean).join(', '))}&nbsp;</p>${stLine(id)}${pic(wImg(w,500),'big mid','',w.n)}<!--|-->
+ open(`<h2>${esc(w.n)}</h2><p class="sub">${esc([/^\d/.test(id)?no(id):'',s&&s.f.length?'':figTx(w)].filter(Boolean).join(', '))}&nbsp;</p>${stLine(id)}${pic(wImg(w,500),'big mid','',w.n)}<!--|-->
  <form id="ef" data-id="${esc(id)}"><div class="fd">${fld('pr','순위',i+1,'w')}${cu?fld('g','가격',w.g)+curSel(w.cur):fld('p','정가',cm(w.p))}${cu?'':fld('c','쿠팡',cm(w.c))+fld('v','네이버',cm(w.v))+fld('k','크림'+tip('수수료와 배송비까지 더해서 적어요'),cm(w.k))+fld('u','중고',cm(w.u))+fld('j','일마존'+tip('배송비와 세금까지 더해서 원으로 적어요'),cm(w.j))}</div>
  <div class="row"><button type="button" class="btn" data-got="${esc(id)}">샀어요</button><button type="button" class="btn pri" data-close>저장</button></div></form>
  ${cu?shopB(w,1):shops(id)+priceBox(id,blS(id),'최근 6개월 동안 새것으로 실제 팔린 평균 값이에요. 직접 적으면 적은 값이 먼저 보여요')}
- <div class="row">${s&&s.f.length?`<button class="btn" data-so="${esc(id)}">세트 보기</button>`:''}<button class="btn del" data-rm="${esc(id)}">목록에서 빼기</button></div><!--|-->${!cu&&s&&s.f.length>1?`<h3>원하는 피규어${tip('처음은 이 캐릭터가 하나도 없다는 뜻이에요. 살 것을 피규어순으로 보면, 고른 피규어 중에 처음이 많은 세트가 위로 와요')}</h3><div class="pfs" data-w="${esc(id)}">${(H=>s.f.map(x=>{const n=kind(x.f,H),on=want(w).includes(x.f.id);return `<button class="pf" data-pf="${esc(x.f.id)}" aria-pressed="${on}">${fPic(x.f)}<b>${CK}</b><span>${esc(x.f.k)}${x.q>1?' x'+x.q:''}</span><em class="kd k${n}">${KN[n]}</em></button>`}).join(''))(mine())}</div>`:''}`,null,false,()=>oWish(id),id)}
+ <div class="row">${s&&s.f.length?`<button class="btn" data-so="${esc(id)}">세트 보기</button>`:''}<button class="btn del" data-rm="${esc(id)}">목록에서 빼기</button></div><!--|-->${!cu&&s&&s.f.length===1?(x=>{const n=kind(x.f,mine());return `<h3>들어 있는 피규어</h3><div class="pfs"><button class="pf" data-fo="${esc(x.f.id)}">${fPic(x.f)}<span>${esc(x.f.k)}${x.q>1?' x'+x.q:''}</span><em class="kd k${n}">${KN[n]}</em></button></div>`})(s.f[0]):''}${!cu&&s&&s.f.length>1?`<h3>원하는 피규어${tip('처음은 이 캐릭터가 하나도 없다는 뜻이에요. 살 것을 피규어순으로 보면, 고른 피규어 중에 처음이 많은 세트가 위로 와요')}</h3><div class="pfs" data-w="${esc(id)}">${(H=>s.f.map(x=>{const n=kind(x.f,H),on=want(w).includes(x.f.id);return `<button class="pf" data-pf="${esc(x.f.id)}" aria-pressed="${on}">${fPic(x.f)}<b>${CK}</b><span>${esc(x.f.k)}${x.q>1?' x'+x.q:''}</span><em class="kd k${n}">${KN[n]}</em></button>`}).join(''))(mine())}</div>`:''}`,null,false,()=>oWish(id),id)}
 function oGot(id){const cu=st.cw.some(x=>x.id===id),w=(cu?st.cw:st.w).find(x=>x.id===id);if(!w)return;
  open(`<h2>${esc(w.n)}</h2><p class="sub">얼마에 샀나요?</p><form id="gf" data-id="${esc(id)}"><div class="fd">${fld('b',cu?`산 가격 (${CUR[w.cur]||'£'})`:'산 가격',cu?w.b||w.g:cm(w.b||low(w)?.[1]||w.p),'w')}</div><div class="row" style="margin-top:14px"><button class="btn pri">산 것으로 옮기기</button></div></form>`)}
 let ph='',lnk=null;
