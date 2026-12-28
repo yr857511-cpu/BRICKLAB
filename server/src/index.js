@@ -1,5 +1,5 @@
 // BRICK LAB 서버 (Cloudflare Workers + D1)
-// 하는 일: 로그인, 체크한 내용 저장, 커스텀 가게 상품 링크 읽기, (선택) 브릭링크 공식 API 시세
+// 하는 일: 로그인, 체크한 내용 저장, 커스텀 가게 상품 링크 읽기, 크림 가격 읽기, (선택) 브릭링크 공식 API 시세
 // 필요한 연결: D1 데이터베이스를 변수 이름 DB 로 연결
 // 선택: BL_CONSUMER_KEY, BL_CONSUMER_SECRET, BL_TOKEN, BL_TOKEN_SECRET (브릭링크 판매자 계정의 API 키)
 const SITE = 'https://yr857511-cpu.github.io';
@@ -138,6 +138,32 @@ async function shop(link, ctx) {
   return o;
 }
 
+// ---------- 크림 가격 ----------
+// 살 것에 담은 세트의 품번으로 검색 화면을 한 번씩만 읽어요. 크림이 막으면 거기서 멈추고 다시 시도하지 않아요
+function readKream(html) {
+  const out = [], at = [...html.matchAll(/<a\b[^>]*href\s*=\s*["'](?:https:\/\/kream\.co\.kr)?\/products\/(\d+)[^"']*["'][^>]*>/gi)];
+  at.forEach((m, i) => {
+    const end = html.indexOf('</a>', m.index), part = html.slice(m.index, Math.min(end < 0 ? Infinity : end, at[i + 1]?.index ?? Infinity, m.index + 30000));
+    const label = [...part.matchAll(/\b(?:aria-label|alt)\s*=\s*"([^"]*)"/gi)].map(x => ent(x[1])).join(' ');
+    const text = ent(part.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
+    const name = (label + ' ' + text).replace(/\s+/g, ' ').trim(), won = /(\d[\d,]{2,})\s*원/.exec(text) || /(\d[\d,]{2,})\s*원/.exec(label), v = won ? +won[1].replace(/,/g, '') : 0;
+    if (/레고|\blego\b/i.test(name) && !out.some(o => o.id === m[1])) out.push({ id: m[1], name: name.slice(0, 300), v: v >= 1000 && v < 1e8 ? v : 0 });
+  });
+  return out.slice(0, 4);
+}
+async function kream(list) {
+  const nos = [...new Set((list || '').split(','))].filter(x => /^\d{4,6}$/.test(x)).slice(0, 5), out = {};
+  for (const [i, no] of nos.entries()) {
+    if (i) await new Promise(ok => setTimeout(ok, 1200));
+    const r = await fetch('https://kream.co.kr/search?keyword=' + no, { headers: { Accept: 'text/html', 'Accept-Language': 'ko', 'User-Agent': 'BRICKLAB/1.0 (personal collection site)' }, signal: AbortSignal.timeout(12000) }).catch(() => null);
+    const html = r?.ok ? (await r.text()).slice(0, 4_000_000) : '';
+    // 검색 화면이 아니면 막힌 것으로 보고 멈춰요. 앞에서 읽은 것은 돌려줘요
+    if (!html.includes('/products/') && !html.includes('검색')) return { items: out, stop: r ? r.status : 0 };
+    out[no] = readKream(html);
+  }
+  return { items: out };
+}
+
 export default {
   async fetch(req, env, ctx) {
     const cors = { 'Access-Control-Allow-Origin': SITE, 'Access-Control-Allow-Headers': 'Authorization, Content-Type', 'Access-Control-Allow-Methods': 'GET, POST, PUT', 'Access-Control-Max-Age': '86400' };
@@ -171,6 +197,7 @@ export default {
         return send({ rev: b.rev + 1 });
       }
       if (at === 'GET /shop') return send(await shop(u.searchParams.get('url') || '', ctx));
+      if (at === 'GET /kream') return send(await kream(u.searchParams.get('nos')));
       if (at === 'GET /price') { if (!price) throw new Err('브릭링크 키가 아직 없어요', 400); return send(await prices(u.searchParams.get('ids'), env, ctx)); }
       throw new Err('없는 주소예요', 404);
     } catch (e) {
