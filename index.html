@@ -645,7 +645,7 @@ const df=(v,p)=>v&&p?Math.round((v/p-1)*100):0,off=w=>df(low(w)?.[1],w.p),pc=o=>
 const want=w=>w.pk||(w.f&&D.WP[w.id])||[];
 // 내 피규어와 견주기: 2 캐릭터가 처음, 1 다른 버전은 있음, 0 이미 있음
 const mine=()=>new Set(F.filter(f=>st.f[f.id]).map(base)),kind=(f,H)=>st.f[f.id]?0:H.has(base(f))?1:2,KN=['있어요','다른 버전','처음'];
-const rank=(w,H)=>{const s=SM.get(w.id),k=want(w),l=!s?[]:k.length?s.f.filter(x=>k.includes(x.f.id)):w.f&&!w.pk&&s.f.length>1?[]:s.f,by=n=>{const m=new Map();l.filter(x=>kind(x.f,H)===n).forEach(x=>{const k=n===2?base(x.f):x.f.id,o=m.get(k)||{k:x.f.k,q:0};o.q+=x.q;m.set(k,o)});return[...m.values()].map(o=>o.k+(o.q>1?' x'+o.q:''))},a=by(2),b=by(1);return{a,b,c:by(0),g:!l.length?0:a.length?3:b.length?2:1}};
+const rank=(w,H)=>{const s=SM.get(w.id),k=want(w),l=!s?[]:k.length?s.f.filter(x=>k.includes(x.f.id)):w.f&&!w.pk&&s.f.length>1?[]:s.f,by=n=>{const m=new Map();l.filter(x=>kind(x.f,H)===n).forEach(x=>{const k=x.f.k,o=m.get(k)||{k:x.f.k,q:0};o.q+=x.q;m.set(k,o)});return[...m.values()].map(o=>o.k+(o.q>1?' x'+o.q:''))},a=by(2),b=by(1);return{a,b,c:by(0),g:!l.length?0:a.length?3:b.length?2:1}};
 const RG=['피규어 정보가 없어요','원하는 피규어가 다 있어요','없는 버전이 있어요','처음 모으는 캐릭터가 있어요'];
 const figTx=w=>{const s=SM.get(w.id);if(w.pk?.length&&s)return s.f.filter(x=>w.pk.includes(x.f.id)).map(x=>x.f.k+(x.q>1?'x'+x.q:'')).join(', ');return!w.pk&&w.f||(s?s.f.map(x=>x.f.k).join(', '):'')||''};
 
